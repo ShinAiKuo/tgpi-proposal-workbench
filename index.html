@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>青年百億計畫書工作台</title>
+<meta name="description" content="青年百億海外圓夢基金計畫的計畫書工作台：隨手記、依送件日排程、評審視角檢查，一鍵匯出符合規定格式的計畫書與摘要表 Word 檔。資料只存在你的瀏覽器。">
+<meta property="og:title" content="青年百億計畫書工作台">
+<meta property="og:description" content="隨手記、自動排程、評審視角檢查，一鍵匯出符合規定格式的計畫書與摘要表。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2337352f' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M6 2.8h8.2L19 7.6v13.6H6z' fill='white'/%3E%3Cpath d='M14 2.8v5h5'/%3E%3Cpath d='M9 12h7M9 15.2h7M9 18.4h4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 黑白極簡，參考 Notion 頁面：白底、暖灰字、極細分隔線、淡灰 callout、4–6px 圓角；
+   設計感留在大標（襯線）、頁面圖示、等寬小字編號與黑色主按鈕。 */
+:root{
+  --bg:#ffffff;--fg:#37352f;--muted:#787774;--hair:#e9e9e7;--soft:#f7f6f3;--hover:#efefed;--strong:#191919;
+  --gold:var(--fg);--gold-ink:var(--fg);--ink2:var(--soft);--on-ink:var(--fg);
+  --f-accent:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --f-display:"Noto Serif TC","Songti TC",Georgia,serif;
+  --f-body:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--fg:#e3e2e0;--muted:#9b9a97;--hair:#2f2f2f;--soft:#202020;--hover:#2c2c2c;--strong:#ffffff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#191919;--fg:#e3e2e0;--muted:#9b9a97;--hair:#2f2f2f;--soft:#202020;--hover:#2c2c2c;--strong:#ffffff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+::selection{background:var(--fg);color:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1160px;margin:0 auto;display:grid;gap:48px}
+.mono{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.muted{color:var(--muted)}
+h1,h2,h3{font-family:var(--f-display);font-weight:900;margin:0;text-wrap:balance}
+
+/* top bar */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--fg);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px;max-width:1160px;margin:0 auto 32px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand{font-family:var(--f-display);font-weight:900;font-size:18px;margin-right:auto;cursor:pointer;background:none;border:0;padding:0}
+.nav{display:flex;flex-wrap:wrap;gap:0}
+.nav button{border:1px solid var(--fg);background:transparent;padding:5px 12px;font-size:14px;cursor:pointer}
+.nav button+button{border-left:0}
+.nav button[aria-current="page"]{background:var(--fg);color:var(--bg)}
+.groupchip{font-size:13px;border:0;background:none;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
+
+/* shared controls */
+.chip,.btn{font:inherit;border:1px solid var(--fg);background:transparent;color:var(--fg);border-radius:0;cursor:pointer;transition:background .15s,color .15s}
+.chip{font-size:14px;padding:5px 12px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{font-size:14px;font-weight:500;letter-spacing:.04em;padding:10px 18px}
+.btn:hover,.chip:hover{background:var(--soft)}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.primary:hover{opacity:.85;background:var(--fg)}
+.btn.small{padding:4px 12px;font-size:12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.link{all:unset;font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.link:focus-visible{outline:2px solid var(--fg)}
+input[type=checkbox],input[type=radio]{accent-color:var(--fg);width:15px;height:15px;margin:0;flex:none}
+.field{display:grid;gap:4px;min-width:0}
+.field>span{font-size:12px;color:var(--muted)}
+.in{width:100%;border:0;border-bottom:1px solid var(--fg);background:transparent;padding:6px 0;border-radius:0;min-width:0}
+.in:focus{outline:none;border-bottom-width:2px;padding-bottom:5px}
+textarea.lined{width:100%;font-size:15px;line-height:1.8;min-height:160px;resize:vertical;border:0;border-bottom:1px solid var(--fg);padding:4px 0 12px;background:transparent;border-radius:0;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(1.8em - 1px),var(--hair) calc(1.8em - 1px) 1.8em);background-position:0 4px}
+textarea.lined:focus{outline:none}
+textarea.lined.tall{min-height:340px}
+textarea::placeholder,input::placeholder{color:var(--muted)}
+.section-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--muted);border-bottom:1px solid var(--hair);padding-bottom:8px;margin:0}
+.box{border:1px solid var(--fg);padding:24px 28px}
+@media (max-width:520px){.box{padding:20px 18px}}
+.inv{background:var(--fg);color:var(--bg)}
+.inv .muted{color:var(--bg);opacity:.65}
+
+/* masthead */
+header.mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;border-bottom:2px solid var(--fg);padding-bottom:28px}
+@media (max-width:860px){header.mast{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+header.mast h1{font-size:clamp(38px,6.4vw,70px);line-height:1.08;letter-spacing:-.01em}
+.intro{display:grid;gap:10px;max-width:60ch}
+.intro p{margin:0}
+.intro p+p{color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:20px 32px;margin-top:6px}
+.stats div{display:grid}
+.stats b{font-family:var(--f-mono);font-weight:500;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+
+/* onboarding */
+.compare{width:100%;border-collapse:collapse;font-size:14px}
+.compare th,.compare td{border-bottom:1px solid var(--hair);padding:12px 10px;text-align:left;vertical-align:top}
+.compare thead th{border-bottom:2px solid var(--fg);font-family:var(--f-display);font-size:18px;font-weight:900}
+.compare tbody th{font-weight:500;color:var(--muted);width:7.5em;font-size:13px}
+.tablewrap{overflow-x:auto}
+.quiz{display:grid;gap:28px}
+.q{display:grid;gap:10px}
+.q p{margin:0;font-family:var(--f-display);font-weight:700;font-size:19px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.result{display:grid;gap:14px}
+.result h3{font-size:clamp(24px,3.4vw,32px)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+
+/* home */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:24px;min-width:0}
+.today{display:grid;gap:14px;padding:24px 28px}
+.today h2{font-size:clamp(22px,3vw,30px);line-height:1.35}
+.today ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.today li{display:flex;gap:10px;align-items:baseline}
+.today li::before{content:"";width:9px;height:9px;border:1px solid var(--bg);flex:none;transform:translateY(-1px)}
+.rows{display:grid}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 6px;border-bottom:1px solid var(--hair);cursor:pointer;width:100%}
+.row:hover{background:var(--soft)}
+.row:focus-visible{outline:2px solid var(--fg)}
+.row .num{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.row .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;padding:1px 8px;border:1px solid var(--muted);color:var(--muted);white-space:nowrap}
+.status.mid{border-color:var(--fg);color:var(--fg)}
+.status.ok{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pages{display:grid;gap:8px}
+.ptrack{position:relative;height:10px;border:1px solid var(--fg)}
+.ptrack i{position:absolute;inset:0 auto 0 0;background:var(--fg)}
+.ptick{position:absolute;top:-6px;bottom:-6px;width:0;border-left:1px dashed var(--fg)}
+.pscale{position:relative;height:16px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.pscale span{position:absolute;transform:translateX(-50%)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.plan-head .field{flex:1 1 180px}
+.stages{display:grid;gap:0;counter-reset:st}
+.stage{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--hair)}
+.stage .dot{width:13px;height:13px;border:1px solid var(--fg);margin-top:7px}
+.stage.done .dot{background:var(--fg)}
+.stage.now .dot{outline:3px solid var(--fg);outline-offset:2px}
+.stage-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.stage-top .in{flex:1 1 160px;font-family:var(--f-display);font-weight:700;font-size:17px;border-bottom-color:transparent}
+.stage-top .in:focus{border-bottom-color:var(--fg)}
+.stage-top input[type=date]{flex:0 0 auto;width:auto;font-family:var(--f-mono);font-size:13px;border-bottom-color:var(--hair)}
+.tasks{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.task{display:flex;gap:8px;align-items:center}
+.task .in{border-bottom-color:transparent;padding:3px 0;font-size:14px}
+.task .in:focus{border-bottom-color:var(--fg)}
+.task.done .in{color:var(--muted);text-decoration:line-through}
+.tag{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;border:1px solid var(--muted);color:var(--muted);padding:0 5px;white-space:nowrap}
+.x{all:unset;cursor:pointer;color:var(--muted);font-size:13px;padding:0 4px}
+.x:hover{color:var(--fg)}
+.x:focus-visible{outline:2px solid var(--fg)}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.cal-head h3{font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--fg);border-top:1px solid var(--fg)}
+.cal .dow{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center;padding:4px 0;border-right:1px solid var(--fg);border-bottom:1px solid var(--fg)}
+.day{all:unset;box-sizing:border-box;position:relative;min-height:62px;padding:16px 4px 4px;border-right:1px solid var(--fg);border-bottom:1px solid var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.day:hover{background:var(--soft)}
+.day:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
+.day .d{position:absolute;top:3px;left:5px;font-family:var(--f-mono);font-size:11px;font-variant-numeric:tabular-nums}
+.day.other{color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--hair) 6px 7px)}
+.day.today .d{background:var(--fg);color:var(--bg);padding:0 4px;left:3px}
+.day.sel{outline:2px solid var(--fg);outline-offset:-3px}
+.day .off{height:5px;background:var(--fg)}
+.day .off.approx{background:repeating-linear-gradient(90deg,var(--fg) 0 5px,transparent 5px 8px)}
+.day .marks{display:flex;gap:3px;flex-wrap:wrap}
+.mk-mine{width:7px;height:7px;border-radius:50%;background:var(--fg)}
+.mk-stage{width:7px;height:7px;border:1px solid var(--fg)}
+.mk-trip{width:7px;height:7px;background:var(--fg);transform:rotate(45deg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend .off{display:inline-block;width:16px;height:5px;background:var(--fg)}
+.legend .off.approx{background:repeating-linear-gradient(90deg,var(--fg) 0 5px,transparent 5px 8px)}
+.evlist{list-style:none;margin:0;padding:0;display:grid}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.ev .when{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ev .acts{display:flex;gap:8px;align-items:baseline}
+.ev a{font-size:12px;color:var(--muted)}
+.addev{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end}
+.addev .field{flex:1 1 160px}
+.official{display:grid;gap:6px;font-size:14px}
+.official .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--hair);padding:6px 0}
+.official .r span:first-child{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+@media (max-width:520px){.official .r{grid-template-columns:minmax(0,1fr);gap:0}.ev{grid-template-columns:70px minmax(0,1fr)}.ev .acts{grid-column:2}}
+
+/* bank preview */
+.bank{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;text-decoration:none;color:inherit}
+@media (max-width:760px){.bank{grid-template-columns:minmax(0,1fr)}}
+.mini{border:1px solid var(--fg);padding:16px;display:grid;gap:12px;background:var(--bg)}
+.mini .m-head{border-bottom:2px solid var(--fg);padding-bottom:8px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.mini .m-head b{font-family:var(--f-display);font-weight:900;font-size:22px;line-height:1.1}
+.mini .m-card{border:1px solid var(--fg);padding:12px;display:grid;gap:8px}
+.mini .m-q{font-family:var(--f-display);font-weight:700;font-size:15px;line-height:1.5}
+.mini .m-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mini .m-clock{font-family:var(--f-mono);font-size:24px;line-height:1}
+.mini .m-btn{font-size:11px;padding:3px 8px;background:var(--fg);color:var(--bg)}
+.mini .m-chips{display:flex;gap:4px;flex-wrap:wrap}
+.mini .m-chips span{font-size:10px;border:1px solid var(--fg);padding:1px 6px}
+.mini .m-chips span:first-child{background:var(--fg);color:var(--bg)}
+.bank-text{display:grid;gap:10px}
+.bank-text h2{font-size:clamp(22px,3vw,30px)}
+.bank-text p{margin:0;color:var(--muted)}
+.bank-text .url{font-family:var(--f-mono);font-size:13px;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;color:var(--fg)}
+
+/* write view */
+.write{display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;align-items:start}
+.side{display:grid;gap:28px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);max-height:calc(100vh - 92px);overflow:auto;padding-right:4px}
+.item{all:unset;box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) 12px;gap:8px;width:100%;padding:9px 6px;border-bottom:1px solid var(--hair);cursor:pointer;font-size:14px;line-height:1.5}
+.item:hover{background:var(--soft)}
+.item:focus-visible{outline:2px solid var(--fg)}
+.item .num{font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-top:2px}
+.item .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.l1 .t{font-weight:700}
+.item.l2{padding-left:20px}
+.item .mark{width:11px;height:11px;border:1px solid var(--muted);margin-top:5px}
+.item.has .mark{border-color:var(--fg);background:repeating-linear-gradient(135deg,var(--fg) 0 1px,transparent 1px 4px)}
+.item.ok .mark{background:var(--fg);border-color:var(--fg)}
+.item.on{background:var(--fg);color:var(--bg)}
+.item.on .num{color:var(--bg)}
+.item.on .mark{border-color:var(--bg)}
+.item.on.ok .mark{background:var(--bg)}
+.notes{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.note{border:1px dashed var(--fg);padding:8px 10px;font-size:13px}
+.note p{margin:0 0 6px;white-space:pre-wrap;word-break:break-word}
+.note .r{display:flex;gap:8px;align-items:center}
+.note select{flex:1;min-width:0;border:1px solid var(--fg);background:var(--bg);padding:2px 4px;font-size:12px;border-radius:0}
+.addnote{display:flex;gap:6px;align-items:flex-end}
+.addnote textarea{flex:1;min-width:0;min-height:48px;resize:vertical}
+.editor{display:grid;gap:22px;min-width:0;max-width:780px}
+.ed-head{display:grid;gap:10px;border-bottom:2px solid var(--fg);padding-bottom:14px}
+.ed-title{display:flex;gap:10px;align-items:baseline}
+.ed-title .n{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3vw,30px);white-space:nowrap}
+.ed-title .in{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3vw,30px);border-bottom-color:var(--hair);line-height:1.35}
+.ed-title h2{font-size:clamp(22px,3vw,30px);line-height:1.35}
+.ed-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px}
+.ed-meta label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.hint{font-size:14px;color:var(--muted);margin:0;border-left:2px solid var(--fg);padding-left:12px}
+.hint b{color:var(--fg);margin-right:6px}
+.sub-label{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.count{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px}
+.sched{display:grid;gap:0}
+.srow{display:grid;grid-template-columns:86px 92px 130px minmax(0,1fr) 30px;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--hair)}
+.srow.head{font-size:12px;color:var(--muted);border-bottom:1px solid var(--fg);padding:4px 0}
+.srow select{border:0;border-bottom:1px solid var(--fg);background:var(--bg);padding:6px 0;border-radius:0;width:100%}
+.srow textarea{width:100%;min-height:60px;resize:vertical;border:0;border-bottom:1px solid var(--fg);background:transparent;padding:6px 0;border-radius:0;font-size:14px}
+@media (max-width:640px){.srow{grid-template-columns:1fr 1fr}.srow.head{display:none}.srow .wide{grid-column:1/-1}}
+.choice{display:grid;gap:10px}
+.choice label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.choice label input{margin-top:5px}
+.safety{display:grid;gap:18px}
+.safety fieldset{border:0;border-top:1px solid var(--fg);padding:10px 0 0;margin:0;display:grid;gap:10px}
+.safety legend{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;padding-right:8px}
+.navrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.confirm{border:1px solid var(--fg);padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.back{display:none}
+@media (max-width:900px){
+  .write{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;max-height:none;overflow:visible}
+  .write.editing .side{display:none}
+  .write:not(.editing) .editor{display:none}
+  .back{display:inline-flex;justify-self:start}
+}
+
+/* info + check */
+.form{display:grid;gap:28px;max-width:860px}
+.form h2{font-size:clamp(24px,3.4vw,34px)}
+.form .note2{font-size:13px;color:var(--muted);margin:0}
+.checks{list-style:none;margin:0;padding:0;display:grid}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.checks .m{font-family:var(--f-mono);font-weight:500}
+.checks li.bad .m{background:var(--fg);color:var(--bg);text-align:center}
+.checks li.info .m{border:1px solid var(--fg);text-align:center;font-size:11px}
+.exports{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.exports .box{display:grid;gap:10px;align-content:start}
+.exports h3{font-size:20px}
+.exports p{margin:0;font-size:13px;color:var(--muted)}
+
+/* contact + footer */
+.contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 56px;border-top:2px solid var(--fg);padding-top:28px;align-items:start}
+@media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+.contact-lead{display:grid;gap:10px;max-width:56ch}
+.contact-lead h2{font-size:clamp(22px,3vw,30px);line-height:1.3}
+.contact-lead p{margin:0;color:var(--muted)}
+.contact-list{margin:0;display:grid}
+.contact-list>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair)}
+.contact-list>div:first-child{border-top:1px solid var(--hair)}
+.contact-list dt{color:var(--muted)}
+.contact-list dd{margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-width:0}
+.addr{font-family:var(--f-mono);font-size:15px;overflow-wrap:anywhere;user-select:all}
+a.addr{color:var(--fg);text-decoration:underline;text-underline-offset:4px;user-select:auto}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--fg);padding-top:16px;display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}
+footer p{margin:0;max-width:62ch}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;font-size:14px;z-index:20;max-width:90vw}
+.lint{border:1px solid var(--fg);padding:14px 16px;display:grid;gap:8px}
+.lint-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lint ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lint li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.6}
+.lint li::before{content:"!";font-family:var(--f-mono);font-weight:500;background:var(--fg);color:var(--bg);text-align:center;height:20px;line-height:20px}
+.lint li b{font-weight:700}
+.lint.clean{border-style:dashed}
+.fq{list-style:none;margin:0;padding:0;display:grid;counter-reset:fq}
+.fq li{counter-increment:fq;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--hair);font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1.55}
+.fq li::before{content:counter(fq,decimal-leading-zero);font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted);padding-top:4px}
+.fq li small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+/* ---- Notion 式黑白極簡 ---- */
+::selection{background:rgba(45,120,200,.18);color:inherit}
+body{font-size:15px;line-height:1.7}
+h1,h2,h3{font-weight:700;letter-spacing:-.005em}
+.wrap{max-width:1040px}
+.topbar{max-width:1040px;border-bottom:1px solid var(--hair);padding-block:10px;margin-bottom:40px}
+.brand{font-family:var(--f-body);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;padding:4px 8px;border-radius:4px;margin-left:-8px}
+.brand::before{content:"";width:18px;height:18px;background:var(--fg);-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+.brand:hover{background:var(--hover)}
+:root{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M6 2.8h8.2L19 7.6v13.6H6z'/%3E%3Cpath d='M14 2.8v5h5'/%3E%3Cpath d='M9 12h7M9 15.2h7M9 18.4h4.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+.nav{gap:2px}
+.nav button,.nav button+button{border:0;border-radius:4px;padding:4px 10px;color:var(--muted);background:transparent}
+.nav button:hover{background:var(--hover);color:var(--fg)}
+.nav button[aria-current="page"]{background:var(--hover);color:var(--fg);font-weight:500}
+.groupchip{color:var(--muted);text-decoration:none;border:1px solid var(--hair);border-radius:4px;padding:3px 8px}
+.groupchip:hover{background:var(--hover);color:var(--fg)}
+.link{color:var(--muted);text-decoration-color:var(--hair)}
+.mono{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{color:var(--muted)}
+.chip,.btn{border:1px solid var(--hair);border-radius:4px;color:var(--fg);background:var(--bg)}
+.btn{font-weight:500;letter-spacing:0;padding:7px 14px;box-shadow:0 1px 2px rgba(15,15,15,.04)}
+.btn:hover,.chip:hover{background:var(--hover);border-color:var(--hair)}
+.btn.primary,.chip[aria-pressed="true"]{background:var(--strong);border-color:var(--strong);color:var(--bg)}
+.btn.primary:hover{background:var(--strong);opacity:.86}
+.btn.small{padding:3px 10px}
+.in{border-bottom:1px solid var(--hair)}
+.in:focus{border-bottom:2px solid var(--fg)}
+textarea.lined{border-bottom-color:var(--hair);background-image:none;line-height:1.85}
+.srow select,.srow textarea{border-bottom-color:var(--hair)}
+.note select{border-color:var(--hair);border-radius:4px}
+input[type=checkbox],input[type=radio]{accent-color:var(--strong)}
+header.mast{border-bottom:0;padding-bottom:8px;gap:20px 56px}
+header.mast>div:first-child::before{content:"";display:block;width:64px;height:64px;margin-bottom:10px;background:var(--fg);-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+header.mast h1{font-family:var(--f-display);font-weight:700;color:var(--strong);font-size:clamp(36px,5.6vw,60px);line-height:1.12;letter-spacing:.01em}
+.stats{gap:0;margin-top:14px;border-top:1px solid var(--hair)}
+.stats div{padding:12px 28px 0 0;margin-right:28px;border-right:1px solid var(--hair)}
+.stats div:last-child{border-right:0}
+.stats b{font-family:var(--f-body);font-weight:600;font-size:30px;color:var(--strong);letter-spacing:-.02em}
+.section-label{border-bottom:1px solid var(--hair);padding-bottom:6px;color:var(--muted)}
+.section-label>span:first-child{color:var(--fg);font-weight:600}
+.box{border:1px solid var(--hair);border-radius:6px;background:var(--bg)}
+.inv,.box.inv,.today.inv{background:var(--soft);color:var(--fg);border:1px solid var(--hair);border-radius:6px}
+.inv .muted,.inv .mono{color:var(--muted);opacity:1}
+.inv h2,.inv h3{color:var(--strong)}
+.inv b{color:var(--strong)}
+.today li::before{border:1.5px solid var(--muted);border-radius:3px;width:11px;height:11px}
+.compare thead th{border-bottom:1px solid var(--fg);font-family:var(--f-body);font-weight:600;font-size:16px}
+.compare th,.compare td{border-bottom-color:var(--hair)}
+.q p{font-family:var(--f-body);font-weight:600;font-size:17px}
+.row,.item{border-radius:4px;border-bottom:0}
+.rows,.side .items{border-top:1px solid var(--hair)}
+.row{border-bottom:1px solid var(--hair);border-radius:0}
+.row:hover,.item:hover,.day:hover{background:var(--hover)}
+.row .num,.item .num{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.item{border-radius:4px;padding:6px 8px}
+.item.on{background:var(--hover);color:var(--strong)}
+.item.on .num{color:var(--muted)}
+.item .mark{border-radius:3px;border-color:var(--hair)}
+.item.has .mark{border-color:var(--muted);background:linear-gradient(var(--muted),var(--muted)) center/5px 5px no-repeat}
+.item.ok .mark,.item.on.ok .mark{background:var(--strong);border-color:var(--strong)}
+.status{border-radius:3px;border-color:var(--hair);font-family:var(--f-body);font-size:12px;letter-spacing:0;padding:0 6px;background:var(--soft)}
+.status.mid{border-color:var(--hair);background:var(--hover);color:var(--fg)}
+.status.ok{background:var(--strong);border-color:var(--strong);color:var(--bg)}
+.ptrack{border:0;background:var(--hover);border-radius:99px;height:6px;overflow:visible}
+.ptrack i{background:var(--strong);border-radius:99px}
+.ptick{border-left-color:var(--muted)}
+.stage{border-bottom-color:var(--hair)}
+.stage .dot{border:1.5px solid var(--muted);border-radius:50%}
+.stage.done .dot{background:var(--strong);border-color:var(--strong)}
+.stage.now .dot{outline:2px solid var(--strong);outline-offset:2px;border-color:var(--strong)}
+.stage-top .in{font-family:var(--f-body);font-weight:600;font-size:16px}
+.stage-top input[type=date],.tag{border-color:var(--hair)}
+.tag{border-radius:3px;background:var(--soft)}
+.cal{border-left:1px solid var(--hair);border-top:1px solid var(--hair);border-radius:6px;overflow:hidden}
+.cal .dow,.day{border-color:var(--hair)}
+.cal .dow{font-size:11px;color:var(--muted);background:var(--soft)}
+.day.other{background:var(--soft)}
+.day.today .d{background:#eb5757;color:#fff;border-radius:3px}
+.day.sel{outline-color:var(--strong)}
+.day .off,.legend .off{background:var(--strong);border-radius:2px}
+.day .off.approx,.legend .off.approx{background:repeating-linear-gradient(90deg,var(--strong) 0 5px,transparent 5px 8px)}
+.cal-head h3{font-family:var(--f-body);font-weight:600;font-size:18px}
+.ev{border-bottom-color:var(--hair)}
+.official .r{border-bottom-color:var(--hair)}
+.mini{border:1px solid var(--hair);border-radius:6px;background:var(--soft)}
+.mini .m-head{border-bottom:1px solid var(--hair)}
+.mini .m-head b{font-family:var(--f-body);font-weight:700}
+.mini .m-card{border-color:var(--hair);border-radius:4px;background:var(--bg)}
+.mini .m-q{font-family:var(--f-body)}
+.mini .m-btn{border-radius:3px;background:var(--strong);color:var(--bg)}
+.mini .m-chips span{border-color:var(--hair);border-radius:3px}
+.mini .m-chips span:first-child{background:var(--strong);border-color:var(--strong)}
+.ed-head{border-bottom:1px solid var(--hair)}
+.ed-title .n,.ed-title .in,.ed-title h2{font-family:var(--f-display);font-weight:700;color:var(--strong)}
+.ed-title .in{border-bottom-color:transparent}
+.ed-title .in:focus{border-bottom-color:var(--hair)}
+.hint{border-left:3px solid var(--fg);background:var(--soft);padding:10px 14px;border-radius:0 4px 4px 0}
+.hint b{color:var(--strong)}
+.note{border:1px solid var(--hair);border-radius:4px;background:var(--soft)}
+.safety fieldset{border-top-color:var(--hair)}
+.confirm{border:1px solid var(--hair);border-radius:6px;background:var(--soft)}
+.lint{border:1px solid var(--hair);border-radius:6px;background:var(--soft)}
+.lint li::before{background:var(--strong);color:var(--bg);border-radius:3px}
+.lint.clean{border-style:dashed}
+.checks li{border-bottom-color:var(--hair)}
+.checks li.bad .m{background:var(--strong);color:var(--bg);border-radius:3px}
+.checks li.info .m{border-color:var(--hair);border-radius:3px}
+.fq li{font-family:var(--f-body);font-weight:500;font-size:16px;border-bottom-color:var(--hair)}
+.fq li::before{color:var(--muted)}
+.form h2,.result h3,.bank-text h2,.today h2,.contact-lead h2{font-family:var(--f-display);color:var(--strong)}
+.exports h3{font-family:var(--f-body);font-weight:600}
+.contact{border-top:1px solid var(--hair)}
+.contact-list>div,.contact-list>div:first-child{border-color:var(--hair)}
+footer{border-top-color:var(--hair)}
+.toast{background:var(--strong);color:var(--bg);border-radius:6px;box-shadow:0 8px 24px rgba(15,15,15,.18)}
+.side{grid-template-columns:minmax(0,1fr)}
+.side>*,.side .items,.notes,.note{min-width:0}
+.note select{max-width:100%}
+.opts{align-items:flex-start;align-self:start}
+.day .off{height:3px;background:var(--muted);opacity:.55;border-radius:2px}
+.day .off.approx{background:repeating-linear-gradient(90deg,var(--muted) 0 5px,transparent 5px 8px)}
+.legend .off{background:var(--muted);height:3px}
+.legend .off.approx{background:repeating-linear-gradient(90deg,var(--muted) 0 5px,transparent 5px 8px)}
+@media (max-width:520px){.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stats div{margin-right:0;padding-right:10px;padding-left:10px}.stats div:first-child{padding-left:0}.stats b{font-size:24px}}
+.btn.danger{color:#d44c47}
+.btn.danger:hover{background:rgba(212,76,71,.08);border-color:rgba(212,76,71,.35)}
+.btn.danger.armed{background:#d44c47;border-color:#d44c47;color:#fff}
+.intro p.disclaimer,.disclaimer{margin:0;font-size:14px;line-height:1.6;color:var(--fg);background:var(--soft);border:1px solid var(--hair);border-left:3px solid #d9730d;border-radius:0 4px 4px 0;padding:10px 14px}
+.disclaimer b{color:#d9730d;margin-right:8px}
+footer b{color:var(--fg);font-weight:600}
+.item.dim{opacity:.45;cursor:default}
+.item.dim:hover{background:transparent}
+.item.pickable{cursor:pointer}
+.item.pickable input{justify-self:end;align-self:center}
+.item.picked{background:rgba(212,76,71,.08)}
+.item.picked .t{text-decoration:line-through;color:var(--muted)}
+.alerts{display:grid;gap:8px;padding-top:16px;margin-bottom:-16px}
+.alert{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;line-height:1.6;background:var(--soft);border:1px solid var(--hair);border-left:3px solid #d9730d;border-radius:0 6px 6px 0;padding:10px 14px}
+.alert b{font-weight:600;color:var(--strong)}
+.alert span{flex:1 1 320px;color:var(--muted)}
+.alert.stop{border-left-color:#d44c47;background:rgba(212,76,71,.06)}
+.alert.soft{border-left-color:var(--muted)}
+[data-view]{display:grid;gap:48px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="topbar" id="topbar">
+  <button class="brand" id="brandBtn" type="button">計畫書工作台</button>
+  <nav class="nav" id="nav" aria-label="主要頁面">
+    <button type="button" data-go="home">首頁</button>
+    <button type="button" data-go="write">寫作</button>
+    <button type="button" data-go="info">封面與摘要表</button>
+    <button type="button" data-go="check">檢查匯出</button>
+  </nav>
+  <button class="groupchip" id="groupChip" type="button"></button>
+</div>
+
+<div class="wrap">
+  <div id="alerts" class="alerts"></div>
+  <section data-view="start" id="vStart" hidden></section>
+  <section data-view="home" id="vHome" hidden></section>
+  <section data-view="write" id="vWrite" hidden></section>
+  <section data-view="info" id="vInfo" hidden></section>
+  <section data-view="check" id="vCheck" hidden></section>
+
+  <section class="contact" aria-label="聯絡我">
+    <div class="contact-lead">
+      <div class="mono muted">Contact</div>
+      <h2>網站有問題，或格式規定更新了？</h2>
+      <p>歡迎告訴我哪裡有錯、哪裡不好用，或新梯次公告了哪些日期。我會持續更新，讓下一屆的申請者也用得到。</p>
+    </div>
+    <dl class="contact-list">
+      <div><dt class="mono">Email</dt><dd><span class="addr" id="emailAddr">shinai.kuo@gmail.com</span><button class="btn small" id="copyEmail" type="button">複製</button></dd></div>
+      <div><dt class="mono">Threads</dt><dd><a class="addr" href="https://www.threads.com/@shinai.kuo" target="_blank" rel="noopener">@shinai.kuo<span aria-hidden="true"> ↗</span></a></dd></div>
+    </dl>
+  </section>
+  <footer>
+    <p><b>非官方工具，所以不保證所有格式都符合規定，記得報名前自己檢查！</b><br>格式依 116 年第一梯次簡章（海外翱翔組附件 1-1、1-2；築夢工場組企劃書與企劃摘要表）整理。實際規定與時程請以教育部青年發展署「青年百億海外圓夢基金計畫」平臺公告為準。</p>
+    <p>你填的內容只存在自己的瀏覽器裡，不會上傳。換裝置前請先下載備份檔。</p>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ================= 資料：官方時程（新梯次公告後只要改這一塊） ================= */
+const OFFICIAL={
+  version:'116 年第一梯次',
+  next:{label:'116 年第二梯次',status:'待公告'},
+  soar:[
+    {start:'2026-10-30',end:'2026-11-30',title:'申請期間（11/30 中午 12 時截止）'},
+    {start:'2026-12-11',end:'2026-12-31',title:'書面審查（12 月中旬至下旬）',approx:true},
+    {start:'2027-01-11',end:'2027-02-10',title:'面談審查（1 月中旬至 2 月上旬）',approx:true},
+  ],
+  dream:[
+    {start:'2026-10-30',end:'2026-11-30',title:'申請期間（11/30 中午 12 時截止）'},
+    {start:'2027-01-01',end:'2027-02-10',title:'面談審查（1 月上旬至 2 月上旬）',approx:true},
+    {start:'2027-05-01',end:'2027-12-31',title:'海外企劃起始日可選區間',ends:true},
+  ],
+  dreamWindow:['2027-05-01','2027-12-31'],
+};
+const BANK_URL='https://shinaikuo.github.io/tgpi-interview-bank/';
+
+/* ================= 兩組的規定項目 ================= */
+const LANG4=['全民英語能力分級檢定測驗或其他同等英語語言檢定資格之及格證書或及格成績單影本。',
+ '修習全英語授課課程且無上述英語能力檢定證明文件者，得以最近 1 年所修課程英文及格成績單影本及就讀學校所出具之全英語授課證明文件影本替代之。',
+ '經濟弱勢家庭（低收入戶、中低收入戶、特殊境遇家庭）且無上述英語能力檢定證明文件者，得以最近 1 年學校英語課及格成績單影本替代之。',
+ '擬赴國家同等語言檢定資格之及格證書或及格成績單影本。'];
+const FUND_TEXT='依據本計畫平臺圓夢一覽表中公布之簡章所申請圓夢機會之合作計畫所列經費編列，如獲錄取，將依簡章中之經費編列將獲選之實踐獎勵金撥付予獲選青年或合作單位，如該計畫相關支出由合作單位統一辦理，則請獲選青年填具委託第三方代收獎勵金委託切結書（附件3-6）辦理後續事宜。倘青年不同意依此方式辦理，考量可能影響本計畫經費撥付，將納入計畫申請審核之參考。';
+const GROUPS={
+  soar:{name:'海外翱翔組',doc:'計畫申請書',sum:'計畫摘要表',h1:18,h2:16,
+    items:[
+      {id:'r1',t:'申請青年之學經歷',sum:1,subs:1,hint:'條列學歷、相關經歷（見習、志工、社團、競賽、研究）與專業能力。跟這次圓夢機會越相關的放越前面，可以用小標分「學歷」「經歷」「其他能力」。'},
+      {id:'r2',t:'對所申請國際組織、機關（構）及此項圓夢機會的內容及了解情形',subs:1,hint:'說明機構的背景、規模、在做什麼，以及這個圓夢機會的內容。寫出你做了哪些功課：讀過的官網資料、相關報導、跟誰聯絡過，讓評審看到你是真的了解。'},
+      {id:'r3',t:'申請及參與此項圓夢機會的原因、動機及期待',sum:1,subs:1,hint:'從一個具體經驗講起（某次見習、某隻動物、某個數字），連到台灣的現況與你的專業。期待寫成具體、可檢驗的學習目標，而不是「開拓視野」。'},
+      {id:'r4',t:'參與計畫回國後的後續行動、未來發展規劃與影響力',sum:1,subs:1,hint:'寫出回國後要做的具體行動：幾場分享、幾支影片、對象是誰、在哪裡發表、什麼時候完成。再連到你自己的未來發展，說明影響力怎麼擴散出去。'},
+      {id:'r5',t:'經費需求',type:'fund',hint:'這一項只需要勾選，匯出時會自動附上規定文字。'},
+      {id:'r6',t:'外語能力證明文件',type:'lang',hint:'非必要。內文條列附上的證明名稱與成績，文件本身附在後面；下方勾選的語言證明和技能證明會填進摘要表。沒有的話內文留白，匯出時寫「無」。'},
+      {id:'r7',t:'其他證明文件',subs:1,hint:'條列附上的文件名稱，例如在學證明、見習證明、獲獎紀錄。沒有的話留白，匯出時寫「無」。'},
+    ]},
+  dream:{name:'築夢工場組',doc:'企劃書',sum:'企劃摘要表',h1:16,h2:16,
+    items:[
+      {id:'r1',t:'個人學經歷',sum:1,subs:1,hint:'條列學歷、相關經歷與專業能力，跟企劃主題越相關的放越前面。'},
+      {id:'r2',t:'企劃發想（動機與目的）及主題說明',sum:1,subs:1,hint:'說明起心動念、想解決的問題，以及主題怎麼對應你選的築夢類別與主題領域。目的寫成具體、可檢驗的目標。'},
+      {id:'r3',t:'企劃期程',type:'period',hint:'期程指海外企劃起始日至結束日，含出國起飛日、執行期間及返國降落日。依 116 年第一梯次簡章，起始日要在 116/5/1 至 12/31 之間，執行至少 14 日。'},
+      {id:'r4',t:'企劃內容',sum:1,subs:1,hint:'含事前規劃、執行內容及各階段工作進度。可以分「出國前／海外執行／返國後」三段寫，每段都對應到期程表。'},
+      {id:'r5',t:'企劃成果',sum:1,subs:1,hint:'含預期效益及可持續性，並設定績效目標值，例如「完成 3 場分享、觸及 500 人、產出 1 份中英文成果手冊」。'},
+      {id:'r6',t:'企劃連結海外組織或資源',sum:1,subs:1,hint:'說明連結的海外組織或資源、聯絡進度與合作方式，並檢附海外組織同意合作證明文件。'},
+      {id:'r7',t:'分享及推播本計畫之方式',sum:1,subs:1,hint:'回國後怎麼分享：管道、場次、對象、預計觸及人數、時程。'},
+      {id:'r8',t:'安全管控機制及投保說明',type:'safety',hint:'先填當地醫院、警察局、駐外單位的名稱、電話、地址；內文寫保險內容（旅平險、海外醫療）、緊急聯絡人與風險應變方式。'},
+      {id:'r9',t:'經費需求（詳 Excel 檔之經費編列表）',type:'budget',hint:'經費要依附件 6-2「築夢工場組企劃經費審查原則」另外用 Excel 經費編列表編列，這裡只填總金額。'},
+      {id:'r10',t:'外語能力及其他相關技能證明文件',type:'lang',hint:'非必要，有的話勾選並檢附。技能證明例如證照、作品集、相關訓練證明。'},
+    ]},
+};
+
+/* ================= 階段目標範本（天數 = 送件日前幾天；負數 = 送件後） ================= */
+const STAGES={
+  soar:[
+    ['選定圓夢機會',42,['瀏覽平臺「圓夢一覽表」，確認資格與名額','選定要申請的圓夢機會，記下計畫編號']],
+    ['研究機構與機會',35,['讀合作機構官網與相關報導','整理台灣現況與自己的觀察']],
+    ['寫第一、二項初稿',28,[['完成第一項 學經歷','r1'],['完成第二項 對機構與機會的了解','r2']]],
+    ['寫第三、四項初稿',21,[['完成第三項 原因、動機及期待','r3'],['完成第四項 回國後行動與影響力','r4']]],
+    ['完成全文初稿',14,[['勾選第五項 經費需求','r5'],['整理外語與其他證明文件','r6'],['填好封面與摘要表資料','info']]],
+    ['修稿並請人看',7,['請學長姐或老師讀過一遍','把頁數調整到 15–30 頁']],
+    ['轉 PDF 送件',1,['在 Word 確認頁碼，補上摘要表的「請參看第＿頁」','另存 PDF（10MB 以內）上傳平臺','確認收到平臺的確認通知信']],
+    ['準備面試',-45,['到面試題庫抽題練習','準備中英文版計畫（含履歷）與簡報']],
+  ],
+  dream:[
+    ['確定企劃方向',49,['決定想去的國家與要做的事','查附件 6-1，確定築夢類別編號與主題領域類別']],
+    ['聯絡海外組織',42,['寄信聯絡海外組織或資源','取得海外組織同意合作證明文件']],
+    ['排出期程表',35,[['填好企劃起訖日與期程表','r3'],'確認起始日落在規定區間內']],
+    ['寫第一、二項初稿',28,[['完成第一項 個人學經歷','r1'],['完成第二項 企劃發想及主題說明','r2']]],
+    ['寫第四到七項初稿',21,[['完成第四項 企劃內容','r4'],['完成第五項 企劃成果','r5'],['完成第六項 連結海外組織或資源','r6'],['完成第七項 分享及推播方式','r7']]],
+    ['安全與經費',14,[['填好第八項 安全管控與投保','r8'],'依附件 6-2 完成 Excel 經費編列表',['填入第九項 經費總計','r9']]],
+    ['修稿並請人看',7,['請學長姐或老師讀過一遍','把頁數調整到 15–30 頁','填好封面與摘要表資料']],
+    ['轉 PDF 送件',1,['在 Word 確認頁碼，補上摘要表的「請參看第＿頁」','企劃書另存 PDF（10MB 以內），連同 Excel 經費表上傳','確認收到平臺的確認通知信']],
+    ['準備面試',-45,['到面試題庫抽題練習','準備中英文版企劃（含履歷）與簡報']],
+  ],
+};
+
+/* ================= 工具 ================= */
+const $=id=>document.getElementById(id);
+function h(tag,a,...kids){const e=document.createElement(tag);
+  if(a)for(const[k,v]of Object.entries(a)){if(v==null||v===false)continue;
+    if(k.startsWith('on'))e[k]=v;else if(k==='class')e.className=v;else if(k==='text')e.textContent=v;
+    else if(k==='value')e.value=v;else if(k==='checked')e.checked=v;else e.setAttribute(k,v===true?'':v)}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)))}
+  return e}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const TODAY=iso(new Date());
+const roc=s=>{const d=parse(s);return d?(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日':''};
+const md=s=>{const d=parse(s);return d?(d.getMonth()+1)+'/'+d.getDate():''};
+const CN='零一二三四五六七八九十'.split('');
+const cn=n=>n<=10?CN[n]:n<20?CN[10]+CN[n-10]:CN[Math.floor(n/10)]+CN[10]+(n%10?CN[n%10]:'');
+const count=t=>(t||'').replace(/\s/g,'').length;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2800)}
+
+/* ================= 狀態 ================= */
+const KEY='tgp-workbench-v2';
+function freshGroup(g){
+  const base={sections:GROUPS[g].items.map(it=>({id:it.id,req:it.id,level:1,title:it.t,body:'',brief:'',done:false})),
+    lang:[],langOther:'',skills:'',cur:'r1'};
+  if(g==='soar')Object.assign(base,{fund:'',cover:{projNo:'',projName:'',theme:'',intro:'',period:'',date:roc(TODAY)}});
+  else Object.assign(base,{period:{from:'',to:''},schedule:[],
+    safety:{hospital:{name:'',phone:'',addr:''},police:{name:'',phone:'',addr:''},embassy:{name:'',phone:'',addr:''}},
+    budget:'',cover:{title:'',catNo:'',field:'',date:roc(TODAY)}});
+  return base}
+function fresh(){return{v:2,group:null,g:{soar:freshGroup('soar'),dream:freshGroup('dream')},
+  person:{name:'',gender:'',birth:'',school:'',phone:'',mail:'',special:[]},
+  notes:[{id:uid(),text:'（範例）大二在收容所見習時，看到狗狗擠在鐵籠裡一整天，這是我開始想了解國外收容設計的起點。'}],
+  plan:{submit:'',stages:[],group:null},events:[]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==2)S=fresh();
+for(const g of['soar','dream'])normalize(g);
+function normalize(g){
+  const G=S.g[g]=Object.assign(freshGroup(g),S.g[g]||{});
+  const items=GROUPS[g].items,old={},groups={};let curReq=null;const orphans=[];
+  for(const it of items)groups[it.id]=[];
+  for(const s of G.sections||[]){if(s.req&&groups[s.req]){old[s.req]=s;curReq=s.req;continue}
+    s.level=2;delete s.req;const it=items.find(x=>x.id===curReq);
+    if(it&&it.subs)groups[curReq].push(s);else orphans.push(s)}
+  const out=[];
+  items.forEach((it,i)=>{const o=old[it.id]||{};out.push({id:it.id,req:it.id,level:1,title:it.t,body:o.body||'',brief:o.brief||'',done:!!o.done});
+    if(i===0)out.push(...orphans);out.push(...groups[it.id])});
+  G.sections=out;if(!out.find(s=>s.id===G.cur))G.cur='r1';
+}
+let saveT,staleTab=false;function save(){if(staleTab)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)}
+const G=()=>S.g[S.group];
+const CFG=()=>GROUPS[S.group];
+const itemOf=s=>CFG().items.find(i=>i.id===s.req);
+function numbers(){const out={};let a=0,b=0;
+  for(const s of G().sections){if(s.level===1){a++;b=0;out[s.id]=cn(a)+'、'}else{b++;out[s.id]='（'+cn(b)+'）'}}return out}
+function groupBody(rid){const secs=G().sections,i=secs.findIndex(s=>s.id===rid);const arr=[secs[i]];
+  for(let j=i+1;j<secs.length&&!secs[j].req;j++)arr.push(secs[j]);return arr}
+function hasContent(s){const it=itemOf(s),g=G();
+  if(!it)return !!s.body.trim();
+  switch(it.type){
+    case 'fund':return !!g.fund;
+    case 'period':return !!(g.period.from&&g.period.to&&g.schedule.length);
+    case 'safety':return Object.values(g.safety).some(o=>o.name||o.phone||o.addr)||!!s.body.trim();
+    case 'budget':return !!String(g.budget).trim();
+    case 'lang':return !!(s.body.trim()||g.lang.length||g.skills.trim()||g.langOther.trim());
+    default:return groupBody(s.id).some(x=>x.body.trim());
+  }}
+function itemStatus(rid){const s=G().sections.find(x=>x.id===rid);return s.done?'ok':hasContent(s)?'mid':'none'}
+
+/* ================= 頁數估算：A4、邊界 2.54 cm → 每行 32 個全形字、固定行高 24 點每頁 29 行 ================= */
+const CPL=32,LPP=29;
+function wu(t){let w=0;for(const ch of t)w+=/[\x20-\x7E]/.test(ch)?0.5:1;return w}
+const plines=(t,cpl=CPL)=>Math.max(1,Math.ceil((wu(t.trim())+2)/cpl));
+function estimatePages(){
+  if(!S.group)return 0;
+  const cfg=CFG(),g=G(),nums=numbers();let L=0;
+  for(const s of g.sections){
+    const sz=s.level===1?cfg.h1:cfg.h2;
+    L+=(s.level===1?1:0.5)+Math.ceil(wu(nums[s.id]+s.title)*sz/14/CPL);
+    const it=itemOf(s),bodyL=()=>{const ps=s.body.split('\n').filter(x=>x.trim());ps.forEach(p=>L+=plines(p));return ps.length};
+    if(!it||!it.type){if(!bodyL()&&(s.req==='r7'&&S.group==='soar'))L+=1;continue}
+    if(it.type==='fund'){L+=plines(FUND_TEXT)+2;continue}
+    if(it.type==='period'){L+=3;for(const r of g.schedule)L+=1+Math.ceil((wu(r.content||'')+8)/(CPL*0.75))+0.5;bodyL();continue}
+    if(it.type==='safety'){L+=6;bodyL();continue}
+    if(it.type==='budget'){L+=3;continue}
+    if(it.type==='lang'){if(S.group==='dream'){L+=2;LANG4.forEach(t=>L+=plines(t));if(g.skills.trim())g.skills.split('\n').filter(x=>x.trim()).forEach(p=>L+=plines(p))}
+      if(!bodyL()&&S.group==='soar')L+=1;continue}
+  }
+  return Math.ceil(L/LPP);
+}
+
+/* ================= 路由 ================= */
+const VIEWS=['start','home','write','info','check'];
+function go(v){if(!S.group&&v!=='start')v='start';if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render(v);window.scrollTo(0,0)}
+function curView(){const v=(location.hash||'').slice(1);return VIEWS.includes(v)?v:(S.group?'home':'start')}
+function render(v){
+  v=v||curView();if(!S.group&&v!=='start')v='start';
+  for(const id of VIEWS){const el=document.querySelector(`[data-view="${id}"]`);el.hidden=id!==v}
+  $('topbar').hidden=!S.group&&v==='start'&&!S.onboarded;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
+  $('nav').hidden=!S.group;
+  $('groupChip').textContent=S.group?GROUPS[S.group].name+'・切換組別':'';
+  ({start:renderStart,home:renderHome,write:renderWrite,info:renderInfo,check:renderCheck})[v]();
+  if(typeof renderAlerts==='function')renderAlerts();
+}
+window.addEventListener('hashchange',()=>render());
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('brandBtn').onclick=()=>go('home');
+$('groupChip').onclick=()=>go('start');
+
+/* ================= 選組 ================= */
+function renderStart(){
+  const v=$('vStart');v.textContent='';
+  const cmp=[['怎麼申請','從平臺「圓夢一覽表」挑一個合作單位已經開發好的圓夢機會申請','自己提出完整的海外企劃：去哪裡、做什麼、跟誰合作'],
+    ['適合誰','想進入現成的國際組織或機構見習，行程由合作單位規劃','已經有明確想做的事，也找得到海外合作對象'],
+    ['要交的文件','計畫申請書（7 項）＋計畫摘要表','企劃書（10 項）＋企劃摘要表＋Excel 經費編列表'],
+    ['海外期間','至少 15 日，至多 180 日','至少 14 日；起始日需在規定區間內'],
+    ['格式差異','大標 18 號、小標 16 號、內文 14 號','標題 16 號、內文 14 號'],
+    ['共同規定','A4 直式、內文 15–30 頁、固定行高 24 點、標楷體＋Times New Roman、編頁碼、PDF 10MB 以內','同左']];
+  v.append(
+    h('header',{class:'mast'},
+      h('div',{class:'masthead',style:'display:grid;gap:14px'},
+        h('div',{class:'eyebrow mono'},h('span',{},'Taiwan Global Pathfinders Initiative'),h('span',{},'Proposal Workbench')),
+        h('h1',{},'青年百億',h('br'),'計畫書工作台')),
+      h('div',{class:'intro'},
+        h('p',{},'這是一個青年百億計畫書工作台！使用時有靈感先記下來，更能編輯大綱及小標題，進度和時程一眼看清楚，最後一鍵匯出符合格式的 Word，大大提升效率！'),
+        h('p',{},'不過這只能用於草稿，後續還是建議在 Word 編輯，方便將重要資訊以粗體標示或整理成表格等。送出前也千萬記得確認當梯次的格式規定，不要直接送出噢！'),
+        h('p',{},'開始之前，先確認你要申請哪一組。兩組要寫的項目和格式不一樣，選錯了等於白寫。'),h('p',{class:'disclaimer'},h('b',{},'注意'),'非官方工具，所以不保證所有格式都符合規定，記得報名前自己檢查！'))),
+    h('section',{style:'display:grid;gap:16px'},
+      h('p',{class:'section-label mono'},h('span',{},'01 — 兩組差在哪')),
+      h('div',{class:'tablewrap'},h('table',{class:'compare'},
+        h('thead',{},h('tr',{},h('th',{}),h('th',{},'海外翱翔組'),h('th',{},'築夢工場組'))),
+        h('tbody',{},cmp.map(r=>h('tr',{},h('th',{},r[0]),h('td',{},r[1]),h('td',{},r[2]))))))),
+    h('section',{class:'box result inv'},
+      h('p',{class:'mono muted',style:'margin:0'},'02 — 選擇組別'),
+      h('h3',{},'你要申請哪一組？'),
+      S.group?h('p',{style:'margin:0',class:'muted'},'目前選的是「'+GROUPS[S.group].name+'」。兩組的內容分開保存，切換不會刪掉已經寫好的東西。'):null,
+      h('div',{class:'pick'},['soar','dream'].map(g=>h('button',{type:'button',
+        'aria-pressed':S.group===g?'true':'false',class:S.group===g?'btn primary':'btn',
+        onclick:()=>{S.group=g;S.onboarded=true;save();go('home')}},'選擇'+GROUPS[g].name))))
+  );
+}
+
+/* ================= 首頁 ================= */
+let calMonth=null,calSel=null,regenArmed=false;
+function allEvents(){
+  const g=S.group,out=[];
+  OFFICIAL[g].forEach(e=>out.push({...e,kind:'official'}));
+  if(S.plan.group===g)S.plan.stages.forEach(st=>{if(st.date)out.push({start:st.date,end:st.date,title:'階段目標：'+st.name,kind:'stage'})});
+  if(S.plan.submit)out.push({start:S.plan.submit,end:S.plan.submit,title:'我的送件日',kind:'stage'});
+  if(g==='dream'&&G().period.from&&G().period.to)out.push({start:G().period.from,end:G().period.to,title:'海外企劃期程',kind:'trip'});
+  S.events.forEach(e=>out.push({start:e.date,end:e.date,title:e.title,kind:'mine',id:e.id}));
+  return out}
+function linkedDone(link){if(!link)return false;if(link==='info'){const p=S.person;return !!(p.name&&p.phone&&p.mail)}
+  const s=G().sections.find(x=>x.id===link);return !!(s&&s.done)}
+function stages(){return S.plan.group===S.group?S.plan.stages:[]}
+function taskDone(t){return t.done||linkedDone(t.link)}
+function currentStage(){const st=stages();return st.find(s=>s.tasks.some(t=>!taskDone(t)))||null}
+function renderHome(){
+  const v=$('vHome');v.textContent='';const cfg=CFG(),g=G();
+  const req=g.sections.filter(s=>s.req),done=req.filter(s=>s.done).length,pages=estimatePages();
+  const left=S.plan.submit?diff(TODAY,S.plan.submit):null;
+  v.append(h('header',{class:'mast'},
+    h('div',{style:'display:grid;gap:14px'},
+      h('div',{class:'eyebrow mono'},h('span',{},cfg.name),h('span',{},cfg.doc),h('span',{},OFFICIAL.version+'格式')),
+      h('h1',{},'青年百億',h('br'),'計畫書工作台')),
+    h('div',{class:'intro'},
+      h('p',{},'想到什麼先丟進隨手記，點大綱就能寫，最後一鍵匯出符合規定格式的'+cfg.doc+'和'+cfg.sum+'。'),
+      h('div',{class:'stats'},
+        h('div',{},h('b',{},done+'/'+req.length),h('span',{},'項目完成')),
+        h('div',{},h('b',{},String(pages)),h('span',{},'預估頁數（15–30）')),
+        h('div',{},h('b',{},left==null?'—':left>=0?String(left):'已過'),h('span',{},left==null?'尚未設定送件日':'天後送件'))))));
+  // today card
+  const st=currentStage(),soon=allEvents().filter(e=>e.kind!=='stage'&&diff(TODAY,e.start)>=0&&diff(TODAY,e.start)<=7&&!e.ends).sort((a,b)=>a.start<b.start?-1:1);
+  const todayCard=h('section',{class:'today inv'},h('p',{class:'mono muted',style:'margin:0'},'Today — '+md(TODAY)+' 今天要做的事'));
+  if(st){const d=st.date?diff(TODAY,st.date):0;
+    todayCard.append(h('h2',{},st.name+(d>0?'，還有 '+d+' 天':d===0?'，今天截止':'，已經超過 '+(-d)+' 天')),
+      h('ul',{},st.tasks.filter(t=>!taskDone(t)).slice(0,4).map(t=>h('li',{},t.text))));
+  }else todayCard.append(h('h2',{},S.plan.submit?'所有階段目標都完成了':'先設定送件日，系統會幫你排好每個階段'),
+      S.plan.submit?null:h('p',{style:'margin:0'},h('button',{class:'btn small',type:'button',onclick:()=>{$('submitIn')?.focus()}},'往下設定送件日')));
+  if(soon.length)todayCard.append(h('p',{class:'muted',style:'margin:0;font-size:13px'},'近 7 天：'+soon.map(e=>md(e.start)+' '+e.title).join('；')));
+  // progress
+  const nums=numbers();
+  const prog=h('section',{class:'col'},h('p',{class:'section-label mono'},h('span',{},'01 — 寫作進度'),h('span',{},done+' / '+req.length)),
+    h('div',{class:'rows'},req.map(s=>{const stt=itemStatus(s.id),c=groupBody(s.id).reduce((a,x)=>a+count(x.body),0);
+      return h('button',{class:'row',type:'button',onclick:()=>{g.cur=s.id;save();openEditor=true;go('write')}},
+        h('span',{class:'num'},nums[s.id]),h('span',{class:'ttl'},s.title),
+        h('span',{class:'status'+(stt==='ok'?' ok':stt==='mid'?' mid':'')},stt==='ok'?'完成':stt==='mid'?(c?c+' 字':'寫作中'):'未開始'))})),
+    pagesBar(pages),
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+      h('button',{class:'btn primary',type:'button',onclick:()=>go('write')},'繼續寫'),
+      h('button',{class:'btn',type:'button',onclick:()=>go('info')},'填封面與摘要表'),
+      h('button',{class:'btn',type:'button',onclick:()=>go('check')},'檢查並匯出')));
+  v.append(h('div',{class:'two'},h('div',{class:'col'},todayCard,prog),h('div',{class:'col'},renderPlan())));
+  v.append(renderCalendar());
+  v.append(renderBank());
+}
+function pagesBar(p){const max=36,pct=x=>Math.min(100,x/max*100);
+  return h('div',{class:'pages'},h('div',{class:'sub-label'},h('span',{class:'mono muted'},'頁數'),h('span',{class:'count'},'預估 '+p+' 頁')),
+    h('div',{class:'ptrack'},h('i',{style:'width:'+pct(p)+'%'}),h('span',{class:'ptick',style:'left:'+pct(15)+'%'}),h('span',{class:'ptick',style:'left:'+pct(30)+'%'})),
+    h('div',{class:'pscale'},h('span',{style:'left:0;transform:none'},'0'),h('span',{style:'left:'+pct(15)+'%'},'15'),h('span',{style:'left:'+pct(30)+'%'},'30')))}
+
+/* ================= 階段目標 ================= */
+function genStages(){const sub=S.plan.submit;if(!sub)return;
+  S.plan.group=S.group;
+  S.plan.stages=STAGES[S.group].map(([name,off,tasks])=>({id:uid(),name,date:addDays(sub,-off),
+    tasks:tasks.map(t=>Array.isArray(t)?{id:uid(),text:t[0],link:t[1],done:false}:{id:uid(),text:t,done:false})}))}
+function renderPlan(){
+  const wrap=h('section',{class:'col'});
+  wrap.append(h('p',{class:'section-label mono'},h('span',{},'02 — 階段目標'),h('span',{},S.plan.submit?'送件日 '+md(S.plan.submit):'')));
+  const sub=h('input',{class:'in',type:'date',id:'submitIn',value:S.plan.submit,'aria-label':'預計送件日'});
+  sub.onchange=()=>{const had=stages().length;S.plan.submit=sub.value;if(!had&&sub.value)genStages();save();renderHome()};
+  const regen=h('button',{class:'btn small',type:'button',onclick:()=>{
+    if(!S.plan.submit){toast('先選送件日');return}
+    if(stages().length&&!regenArmed){regenArmed=true;regen.textContent='再按一次：會覆蓋目前的階段';setTimeout(()=>{regenArmed=false;regen.textContent='依送件日重新排程'},4000);return}
+    regenArmed=false;genStages();save();renderHome();toast('已依送件日重新排好階段')}},'依送件日重新排程');
+  wrap.append(h('div',{class:'plan-head'},h('label',{class:'field'},h('span',{},'預計送件日（第二梯次'+OFFICIAL.next.status+'，可先填自己的目標日）'),sub),regen));
+  const list=stages();
+  if(!list.length){wrap.append(h('p',{class:'muted',style:'margin:0;font-size:14px'},'選好送件日後，會自動往回排出「選機會、研究、寫初稿、修稿、送件、面試」等階段。每個階段的名稱、日期、任務都可以改。'));return wrap}
+  const cur=currentStage();
+  const box=h('div',{class:'stages'});
+  list.forEach((st,i)=>{
+    const allDone=st.tasks.length&&st.tasks.every(taskDone);
+    const name=h('input',{class:'in',value:st.name,'aria-label':'階段名稱'});name.oninput=()=>{st.name=name.value;save()};
+    const date=h('input',{class:'in',type:'date',value:st.date,'aria-label':'階段日期'});date.onchange=()=>{st.date=date.value;save();renderHome()};
+    const tasks=h('ul',{class:'tasks'},st.tasks.map(t=>{
+      const d=taskDone(t),cb=h('input',{type:'checkbox',checked:d,'aria-label':'完成'});
+      cb.onchange=()=>{if(t.link&&linkedDone(t.link)&&!cb.checked){toast('這項跟寫作進度連動，到寫作頁取消「這段完成了」');cb.checked=true;return}t.done=cb.checked;save();renderHome()};
+      const tx=h('input',{class:'in',value:t.text,'aria-label':'任務'});tx.oninput=()=>{t.text=tx.value;save()};
+      return h('li',{class:'task'+(d?' done':'')},cb,tx,t.link?h('span',{class:'tag'},'連動'):null,
+        h('button',{class:'x',type:'button','aria-label':'刪除任務',onclick:()=>{st.tasks=st.tasks.filter(x=>x!==t);save();renderHome()}},'✕'))}));
+    const addT=h('button',{class:'link',type:'button',onclick:()=>{st.tasks.push({id:uid(),text:'',done:false});save();renderHome();
+      const ins=document.querySelectorAll('.stage')[i].querySelectorAll('.task .in');ins[ins.length-1]?.focus()}},'＋ 任務');
+    box.append(h('div',{class:'stage'+(allDone?' done':'')+(st===cur?' now':'')},h('span',{class:'dot'}),
+      h('div',{},h('div',{class:'stage-top'},name,date,
+        h('button',{class:'x',type:'button','aria-label':'刪除階段',onclick:()=>{S.plan.stages=S.plan.stages.filter(x=>x!==st);save();renderHome()}},'✕')),
+        tasks,h('div',{style:'margin-top:4px'},addT))))});
+  wrap.append(box,h('button',{class:'link',type:'button',onclick:()=>{const last=list[list.length-1];
+    S.plan.stages.push({id:uid(),name:'新階段',date:last?last.date:TODAY,tasks:[]});save();renderHome()}},'＋ 新增階段'));
+  return wrap}
+
+/* ================= 日曆 ================= */
+function renderCalendar(){
+  if(!calMonth){const d=parse(S.plan.submit&&diff(TODAY,S.plan.submit)>=0?TODAY:TODAY);calMonth=[d.getFullYear(),d.getMonth()]}
+  const [Y,M]=calMonth,first=new Date(Y,M,1),startDow=(first.getDay()+6)%7,days=new Date(Y,M+1,0).getDate();
+  const evs=allEvents();
+  const sec=h('section',{style:'display:grid;gap:16px'});
+  sec.append(h('p',{class:'section-label mono'},h('span',{},'03 — 日曆'),h('span',{},'官方時程：'+OFFICIAL.version)));
+  sec.append(h('div',{class:'cal-head'},
+    h('button',{class:'btn small',type:'button','aria-label':'上個月',onclick:()=>{calMonth=M?[Y,M-1]:[Y-1,11];renderHome()}},'←'),
+    h('h3',{},(Y-1911)+' 年 '+(M+1)+' 月',h('span',{class:'mono muted',style:'font-size:12px;margin-left:8px'},Y)),
+    h('button',{class:'btn small',type:'button','aria-label':'下個月',onclick:()=>{calMonth=M===11?[Y+1,0]:[Y,M+1];renderHome()}},'→')));
+  const grid=h('div',{class:'cal',role:'grid'});
+  ['一','二','三','四','五','六','日'].forEach(d=>grid.append(h('div',{class:'dow'},d)));
+  const total=Math.ceil((startDow+days)/7)*7;
+  for(let i=0;i<total;i++){
+    const d=new Date(Y,M,1-startDow+i),ds=iso(d),other=d.getMonth()!==M;
+    const on=evs.filter(e=>ds>=e.start&&ds<=e.end);
+    const offs=on.filter(e=>e.kind==='official'&&(!e.ends||ds===e.start||ds===e.end));
+    const cell=h('button',{class:'day'+(other?' other':'')+(ds===TODAY?' today':'')+(calSel===ds?' sel':''),type:'button',
+      'aria-label':ds+(on.length?'，'+on.map(e=>e.title).join('、'):''),onclick:()=>{calSel=calSel===ds?null:ds;renderHome()}},
+      h('span',{class:'d'},d.getDate()),
+      offs.map(e=>h('span',{class:'off'+(e.approx?' approx':'')})),
+      h('span',{class:'marks'},on.filter(e=>e.kind!=='official').map(e=>h('span',{class:e.kind==='mine'?'mk-mine':e.kind==='trip'?'mk-trip':'mk-stage'}))));
+    grid.append(cell)}
+  sec.append(h('div',{class:'tablewrap'},grid));
+  sec.append(h('div',{class:'legend'},h('span',{},h('i',{class:'off'}),'官方時程'),h('span',{},h('i',{class:'off approx'}),'官方約略期間'),
+    h('span',{},h('i',{class:'mk-stage'}),'階段目標／送件日'),h('span',{},h('i',{class:'mk-mine'}),'我的事件'),S.group==='dream'?h('span',{},h('i',{class:'mk-trip'}),'海外期程'):null));
+  // add event
+  const dIn=h('input',{class:'in',type:'date',value:calSel||TODAY,'aria-label':'日期'}),tIn=h('input',{class:'in',placeholder:'例：寄信給合作機構','aria-label':'事件名稱'});
+  const add=()=>{if(!tIn.value.trim()||!dIn.value){toast('填好日期和事件名稱');return}S.events.push({id:uid(),date:dIn.value,title:tIn.value.trim()});save();calSel=dIn.value;renderHome();toast('已加到日曆')};
+  tIn.onkeydown=e=>{if(e.key==='Enter')add()};
+  sec.append(h('div',{class:'addev'},h('label',{class:'field',style:'flex:0 1 170px'},h('span',{},'日期'),dIn),h('label',{class:'field'},h('span',{},'新增事件'),tIn),
+    h('button',{class:'btn',type:'button',onclick:add},'加入')));
+  // list
+  const monthStart=iso(first),monthEnd=iso(new Date(Y,M,days));
+  const list=(calSel?evs.filter(e=>calSel>=e.start&&calSel<=e.end):evs.filter(e=>e.start<=monthEnd&&e.end>=monthStart)).sort((a,b)=>a.start<b.start?-1:1);
+  sec.append(h('p',{class:'section-label mono',style:'margin-top:8px'},h('span',{},calSel?md(calSel)+' 的事件':'本月事件'),calSel?h('button',{class:'link',type:'button',onclick:()=>{calSel=null;renderHome()}},'看整個月'):h('span',{},list.length+' 件')));
+  sec.append(list.length?h('ul',{class:'evlist'},list.map(e=>h('li',{class:'ev'},
+    h('span',{class:'when'},e.start===e.end?md(e.start):md(e.start)+'–'+md(e.end)),
+    h('span',{},e.title,e.approx?h('span',{class:'muted',style:'font-size:12px'},'　實際以平臺公告為準'):null),
+    h('span',{class:'acts'},h('a',{href:gcal(e),target:'_blank',rel:'noopener'},'加到 Google 日曆'),
+      e.kind==='mine'?h('button',{class:'x',type:'button','aria-label':'刪除事件',onclick:()=>{S.events=S.events.filter(x=>x.id!==e.id);save();renderHome()}},'✕'):null)))):
+    h('p',{class:'muted',style:'margin:0;font-size:14px'},'這段期間沒有事件。'));
+  // official summary
+  sec.append(h('div',{class:'official'},h('p',{class:'section-label mono',style:'margin-top:8px'},h('span',{},'官方時程・'+GROUPS[S.group].name)),
+    OFFICIAL[S.group].map(e=>h('div',{class:'r'},h('span',{},e.start===e.end?roc(e.start):md(e.start)+' – '+md(e.end)+'（'+(parse(e.start).getFullYear()-1911)+'）'),h('span',{},e.title))),
+    h('div',{class:'r'},h('span',{},OFFICIAL.next.label),h('span',{},OFFICIAL.next.status))));
+  sec.append(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'btn',type:'button',onclick:exportIcs},'下載行事曆檔（.ics）'),
+    h('p',{class:'muted',style:'margin:0;font-size:13px;align-self:center'},'可匯入 Google 日曆或 iPhone 行事曆，包含官方時程、階段目標和你的事件。')));
+  return sec}
+function gcal(e){const f=s=>s.replace(/-/g,'');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+f(e.start)+'/'+f(addDays(e.end,1))+'&details='+encodeURIComponent('青年百億計畫書工作台')}
+function exportIcs(){
+  const esc=t=>t.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TGPI Workbench//ZH-TW\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:青年百億申請時程\r\n';
+  allEvents().forEach((e,i)=>{s+='BEGIN:VEVENT\r\nUID:'+i+'-'+e.start+'@tgpi-workbench\r\nDTSTAMP:'+stamp+'\r\nDTSTART;VALUE=DATE:'+e.start.replace(/-/g,'')+'\r\nDTEND;VALUE=DATE:'+addDays(e.end,1).replace(/-/g,'')+'\r\nSUMMARY:'+esc(e.title)+'\r\nEND:VEVENT\r\n'});
+  s+='END:VCALENDAR\r\n';offer('青年百億申請時程.ics',new Blob([s],{type:'text/calendar'}),true)}
+
+/* ================= 評審視角檢查 ================= */
+const VAGUE=[['開拓視野','具體想看到什麼、學會哪一件事？'],['拓展視野','具體想看到什麼、學會哪一件事？'],['開闊視野','具體想看到什麼、學會哪一件事？'],['增廣見聞','換成你要觀察的具體對象或做法。'],
+  ['從小就','評審看過很多「從小就喜歡」，換成一個具體事件或畫面。'],['一直以來','換成具體的時間點和經歷。'],['夢寐以求','說明為什麼是這個機會，而不是強調渴望。'],
+  ['收穫良多','寫出收穫了什麼。'],['獲益良多','寫出具體學到什麼。'],['受益良多','寫出具體學到什麼。'],['學到很多','列出一兩件具體學到的事。'],
+  ['寶貴的經驗','說明這個經驗教會你什麼。'],['難得的機會','說明這個機會跟別的有什麼不同。'],['提升自我','說明要提升哪一項能力、怎麼檢驗。'],['國際觀','換成具體想理解的國際做法或議題。'],['很有意義','說明對誰、在哪方面有意義。']];
+const NUM_RE=/[0-9０-９]|[一二三四五六七八九十百千兩]+\s*(場|次|人|位|支|篇|個|週|周|年|月|天|日|小時|所|份|項|間)/;
+const TIME_RE=/[0-9０-９]+\s*(年|月|週|周|日|天)|[一二三四五六七八九十兩]+\s*(個月|週|周|年)|上半年|下半年|寒假|暑假|學期|\d+\s*\/\s*\d+/;
+function actionItem(s){const it=s.req?itemOf(s):parentItem(s);if(!it)return false;return S.group==='soar'?it.id==='r4':(it.id==='r5'||it.id==='r7')}
+function lint(s){const t=s.body||'',out=[];if(!t.trim())return out;
+  for(const[w,tip]of VAGUE)if(t.includes(w))out.push({w,msg:tip});
+  const long=t.split('\n').filter(p=>count(p)>250).length;if(long)out.push({w:'段落太長',msg:'有 '+long+' 段超過 250 字，評審不好讀。試著一段只講一件事。'});
+  if(count(t)>=200&&!NUM_RE.test(t))out.push({w:'沒有數字',msg:'整段沒有任何數字。加入時間、人數、場次、金額等具體數字會更有說服力。'});
+  const op=(t.match(/我覺得|我認為|我相信/g)||[]).length;if(op>=3)out.push({w:'主觀語氣',msg:'「我覺得／我認為」出現 '+op+' 次。用事實或數據支撐，比表達感受更有力。'});
+  if(/[！!]/.test(t))out.push({w:'驚嘆號',msg:'正式文件少用驚嘆號，用內容本身表達熱情。'});
+  if(actionItem(s)&&count(t)>=60&&!TIME_RE.test(t))out.push({w:'沒有時程',msg:'回國後的行動沒有寫時程。寫出「幾月前完成」「每月一次」，評審才看得出可行性。'});
+  return out}
+function lintBox(s){const el=h('div',{class:'lint'});
+  const refresh=()=>{const l=lint(s);el.textContent='';el.className='lint'+(l.length?'':' clean');
+    el.append(h('div',{class:'lint-head'},h('span',{class:'mono'},'評審視角'),h('span',{class:'count'},l.length?l.length+' 處建議':'')));
+    if(!s.body.trim()){el.append(h('p',{class:'muted',style:'margin:0;font-size:13px'},'開始寫之後，這裡會即時提醒評審常扣分的寫法。'));return}
+    if(!l.length){el.append(h('p',{class:'muted',style:'margin:0;font-size:13px'},'目前沒有發現常見地雷。'));return}
+    el.append(h('ul',{},l.map(x=>h('li',{},h('span',{},h('b',{},'「'+x.w+'」'),x.msg)))))};
+  refresh();return{el,refresh}}
+
+/* ================= 面試追問 ================= */
+function followUps(){if(!S.group)return[];const g=G(),qs=[],seen=new Set(),nums=numbers();
+  const push=(q,from)=>{if(!seen.has(q)){seen.add(q);qs.push({q,from})}};
+  const textOf=ids=>g.sections.filter(s=>ids.some(id=>s.id===id||(!s.req&&parentItem(s)?.id===id))).map(s=>s.body).join('\n');
+  const label=id=>nums[id]+CFG().items.find(i=>i.id===id).t.slice(0,12);
+  const actIds=S.group==='soar'?['r4']:['r5','r7'],act=textOf(actIds),all=g.sections.map(s=>s.body).join('\n');
+  const nm=[...new Set((act.match(/[0-9０-９][0-9,，]*\s*(人次|人|場|支|篇|位|所|次|份|%|％)/g)||[]))].slice(0,3);
+  nm.forEach(m=>push('你提到「'+m.replace(/\s/g,'')+'」，這個數字怎麼估算？怎麼證明有達成？',label(actIds[0])));
+  const imp=[...new Set((all.match(/(提升|改善|減少|增加|降低|推動)[^，。、；\n]{2,8}/g)||[]))].slice(0,2);
+  imp.forEach(m=>push('你提到「'+m+'」，要用什麼指標評估成效？','內文用詞'));
+  VAGUE.filter(([w])=>all.includes(w)).slice(0,2).forEach(([w])=>push('你寫了「'+w+'」，能具體說明是什麼樣子嗎？','評審視角提醒'));
+  if(/(分享|講座|影片|YouTube|社群|IG|Threads|工作坊|Podcast)/i.test(act))push('回國後的分享主要對象是誰？計畫結束後，怎麼讓影響持續下去？',label(actIds[actIds.length-1]));
+  if(/(合作|聯絡|同意|接洽)/.test(all))push('如果合作單位臨時取消或改變行程，你的備案是什麼？','內文提到合作單位');
+  if(S.group==='soar'){const pn=g.cover.projName.trim();
+    if(pn)push('在「'+pn+'」這個機會裡，你最想學到的一件事是什麼？為什麼在台灣學不到？','封面計畫名稱');
+    if(textOf(['r2']).trim())push('你對合作機構的了解是從哪裡來的？有沒有實際聯絡過？',label('r2'))}
+  else{const{from,to}=g.period;if(from&&to){const n=diff(from,to)+1;push(n+' 天的行程中，哪一天對你最關鍵？那天預計的產出是什麼？',label('r3'))}
+    if(g.budget)push('企劃經費 '+Number(g.budget).toLocaleString('en-US')+' 元裡，最大的一筆支出是什麼？如果經費被刪減，你會先調整哪裡？',label('r9'));
+    if(Object.values(g.safety).some(o=>o.name))push('如果在海外遇到緊急醫療狀況，你的第一步是什麼？',label('r8'))}
+  return qs.slice(0,8)}
+
+/* ================= 題庫預覽 ================= */
+function renderBank(){
+  const qs=followUps();
+  const copyAll=h('button',{class:'btn small',type:'button',onclick:()=>{const t=qs.map((q,i)=>(i+1)+'. '+q.q).join('\n');
+    try{navigator.clipboard.writeText(t).then(()=>toast('已複製 '+qs.length+' 題'),()=>toast('複製沒有成功，請手動選取'))}catch(e){toast('複製沒有成功，請手動選取')}}},'複製全部題目');
+  return h('section',{style:'display:grid;gap:16px'},h('p',{class:'section-label mono'},h('span',{},'04 — 送件之後：面試追問'),h('span',{},qs.length+' 題')),
+    qs.length?h('div',{style:'display:grid;gap:12px'},h('p',{class:'muted',style:'margin:0;font-size:14px'},'依你寫的內容，評審可能會這樣追問。先想好怎麼回答，再到題庫計時練習。'),
+      h('ol',{class:'fq'},qs.map(q=>h('li',{},h('span',{},q.q,h('small',{},'根據：'+q.from))))),h('div',{},copyAll))
+    :h('p',{class:'muted',style:'margin:0;font-size:14px'},'開始寫計畫書後，這裡會依你的內容產生評審可能追問的題目。'),
+    h('a',{class:'bank',href:BANK_URL,target:'_blank',rel:'noopener'},
+      h('div',{class:'mini','aria-hidden':'true'},
+        h('div',{class:'m-head'},h('b',{},'青年百億',h('br'),'面試題庫'),h('span',{class:'mono muted',style:'font-size:10px'},'Interview Bank')),
+        h('div',{class:'m-chips'},['全部','個人','計畫內容','領域了解','未來行動'].map(t=>h('span',{},t))),
+        h('div',{class:'m-card'},h('span',{class:'mono muted',style:'font-size:10px'},'24 / 24　收尾'),h('span',{class:'m-q'},'請用剩下的時間推薦你自己'),
+          h('div',{class:'m-row'},h('span',{class:'m-clock'},'2:00'),h('span',{class:'m-btn'},'抽下一題')))),
+      h('div',{class:'bank-text'},h('h2',{},'青年百億面試題庫'),
+        h('p',{},'書面審查過了，接著是面談。這是我把學長姐被問過的題目整理成的題庫，可以分類抽題、計時作答、中英對照練習。'),
+        h('span',{class:'url'},BANK_URL.replace('https://','')+' ↗'))))}
+
+/* ================= 寫作頁 ================= */
+let openEditor=false,delArmed=null,manageSubs=false,selSubs=new Set(),bulkArmed=false;
+function renderWrite(){
+  const v=$('vWrite');v.textContent='';const g=G(),cfg=CFG(),nums=numbers();
+  const w=h('div',{class:'write'+(openEditor?' editing':'')});
+  // side
+  const side=h('aside',{class:'side'});
+  const noteIn=h('textarea',{class:'lined',placeholder:'突然想到的句子、經驗、數據，先丟這裡','aria-label':'隨手記'});
+  const addNote=()=>{const t=noteIn.value.trim();if(!t)return;S.notes.unshift({id:uid(),text:t});save();renderWrite()};
+  noteIn.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();addNote()}};
+  side.append(h('div',{},h('p',{class:'section-label mono'},h('span',{},'隨手記'),h('span',{},S.notes.length+'')),
+    h('div',{class:'addnote'},noteIn,h('button',{class:'btn small',type:'button',onclick:addNote},'記下')),
+    h('ul',{class:'notes'},S.notes.map(n=>{
+      const sel=h('select',{'aria-label':'放進哪一段'},h('option',{value:''},'放進…'),
+        g.sections.filter(s=>{const it=itemOf(s);return !it||!it.type||it.type==='safety'||it.type==='lang'}).map(s=>h('option',{value:s.id},(s.level===2?'　':'')+nums[s.id]+(s.title||'未命名小標'))));
+      sel.onchange=()=>{const s=g.sections.find(x=>x.id===sel.value);if(!s)return;s.body=s.body.trim()?s.body.replace(/\s+$/,'')+'\n'+n.text:n.text;
+        S.notes=S.notes.filter(x=>x!==n);g.cur=s.id;save();renderWrite();toast('已放進「'+(s.title||'小標')+'」')};
+      return h('li',{class:'note'},h('p',{},n.text),h('div',{class:'r'},sel,h('button',{class:'x',type:'button','aria-label':'刪除',onclick:()=>{S.notes=S.notes.filter(x=>x!==n);save();renderWrite()}},'✕')))}))));
+  side.append(h('div',{},h('p',{class:'section-label mono'},h('span',{},cfg.doc+'內文'),h('span',{},g.sections.filter(s=>s.req&&s.done).length+' / '+cfg.items.length)),
+    g.sections.map(s=>{
+      if(manageSubs){
+        if(s.level!==2)return h('div',{class:'item l1 dim'},h('span',{class:'num'},nums[s.id]),h('span',{class:'t'},s.title),h('span',{}));
+        const cb=h('input',{type:'checkbox',checked:selSubs.has(s.id),'aria-label':'選取 '+(s.title||'未命名小標')});
+        cb.onchange=()=>{cb.checked?selSubs.add(s.id):selSubs.delete(s.id);bulkArmed=false;renderWrite()};
+        return h('label',{class:'item l2 pickable'+(selSubs.has(s.id)?' picked':'')},h('span',{class:'num'},nums[s.id]),h('span',{class:'t'},s.title||'（未命名小標）'),cb)}
+      return h('button',{class:'item l'+s.level+(s.id===g.cur?' on':'')+(s.done?' ok':hasContent(s)?' has':''),type:'button',
+      onclick:()=>{g.cur=s.id;openEditor=true;save();renderWrite();window.scrollTo(0,0)}},
+      h('span',{class:'num'},nums[s.id]),h('span',{class:'t'},s.title||'（未命名小標）'),h('span',{class:'mark','aria-hidden':'true'}))}),
+    (()=>{const subs=g.sections.filter(x=>x.level===2);
+      if(!manageSubs)return h('div',{style:'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'},
+        h('button',{class:'btn small',type:'button',onclick:addSub},'＋ 在這一項加小標'),
+        subs.length?h('button',{class:'btn small',type:'button',onclick:()=>{manageSubs=true;selSubs=new Set();bulkArmed=false;renderWrite()}},'選取刪除小標'):null);
+      const n=selSubs.size,words=subs.filter(x=>selSubs.has(x.id)).reduce((a,x)=>a+count(x.body),0);
+      const del=h('button',{class:'btn small danger'+(bulkArmed?' armed':''),type:'button',disabled:!n,onclick:()=>{
+        if(!bulkArmed){bulkArmed=true;renderWrite();setTimeout(()=>{if(bulkArmed){bulkArmed=false;if(manageSubs)renderWrite()}},4000);return}
+        const secs=g.sections;let cur=secs.findIndex(x=>x.id===g.cur);
+        while(cur>0&&selSubs.has(secs[cur].id))cur--;const keep=secs[cur].id;
+        g.sections=secs.filter(x=>!selSubs.has(x.id));g.cur=keep;
+        toast('已刪除 '+n+' 個小標');manageSubs=false;selSubs=new Set();bulkArmed=false;save();renderWrite()}},
+        !n?'刪除選取':bulkArmed?'再按一次：刪除 '+n+' 個小標'+(words?'（含 '+words+' 字）':''):'刪除選取（'+n+'）');
+      return h('div',{style:'margin-top:10px;display:grid;gap:8px'},
+        h('p',{class:'muted',style:'margin:0;font-size:12px'},'勾選要刪除的小標，規定項目不能刪。'),
+        h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+          h('button',{class:'btn small',type:'button',onclick:()=>{const all=subs.every(x=>selSubs.has(x.id));selSubs=all?new Set():new Set(subs.map(x=>x.id));bulkArmed=false;renderWrite()}},subs.every(x=>selSubs.has(x.id))?'全不選':'全選'),
+          del,
+          h('button',{class:'btn small',type:'button',onclick:()=>{manageSubs=false;selSubs=new Set();bulkArmed=false;renderWrite()}},'完成')))})()));
+  side.append(h('div',{},h('p',{class:'section-label mono'},h('span',{},'備份')),
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'},
+      h('button',{class:'btn small',type:'button',onclick:downloadBackup},'下載備份檔'),
+      h('label',{class:'btn small',for:'bkIn'},'讀入備份檔'),
+      (()=>{const f=h('input',{type:'file',id:'bkIn',accept:'.json',hidden:true});f.onchange=()=>importBackup(f);return f})(),
+      (()=>{let armed=false,t;const btn=h('button',{class:'btn small danger',type:'button',onclick:()=>{
+        if(!armed){armed=true;btn.textContent='再按一次：清除全部（無法復原）';btn.classList.add('armed');clearTimeout(t);
+          t=setTimeout(()=>{armed=false;btn.textContent='清除所有資料';btn.classList.remove('armed')},4000);return}
+        clearTimeout(t);S=fresh();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}openEditor=false;go('start');toast('已清除所有資料')}},'清除所有資料');return btn})()),
+    h('p',{class:'muted',style:'margin:8px 0 0;font-size:12px'},'清除會刪掉兩組的所有內容、時程與事件，建議先下載備份檔。'),
+    h('p',{class:'muted',style:'margin:4px 0 0;font-size:12px'},'用學校或公用電腦的話，寫完記得先下載備份檔，再按「清除所有資料」，下一個人才看不到你的草稿。')));
+  w.append(side);
+  // editor
+  const s=g.sections.find(x=>x.id===g.cur)||g.sections[0],it=itemOf(s),ed=h('div',{class:'editor'});
+  ed.append(h('button',{class:'btn small back',type:'button',onclick:()=>{openEditor=false;renderWrite()}},'← 回大綱'));
+  const head=h('div',{class:'ed-head'});
+  if(it)head.append(h('div',{class:'ed-title'},h('span',{class:'n'},nums[s.id]),h('h2',{},s.title)));
+  else{const ti=h('input',{class:'in',value:s.title,placeholder:'輸入小標','aria-label':'小標'});ti.oninput=()=>{s.title=ti.value;save();refreshSide()};
+    head.append(h('div',{class:'ed-title'},h('span',{class:'n'},nums[s.id]),ti));setTimeout(()=>{if(!s.title)ti.focus()},0)}
+  const dn=h('input',{type:'checkbox',checked:s.done});dn.onchange=()=>{s.done=dn.checked;save();renderWrite()};
+  const meta=h('div',{class:'ed-meta'},h('label',{},dn,'這段完成了'),it?h('span',{class:'tag'},'規定項目'):null);
+  if(!it){meta.append(h('button',{class:'link',type:'button',onclick:()=>moveSub(-1)},'上移'),h('button',{class:'link',type:'button',onclick:()=>moveSub(1)},'下移'),
+    h('button',{class:'btn small danger'+(delArmed===s.id?' armed':''),type:'button',onclick:()=>{if(delArmed!==s.id){delArmed=s.id;renderWrite();setTimeout(()=>{if(delArmed===s.id){delArmed=null;renderWrite()}},4000);return}delArmed=null;
+      const i=g.sections.indexOf(s);g.sections.splice(i,1);g.cur=g.sections[i-1].id;save();renderWrite()}},delArmed===s.id?'再按一次確認刪除':'刪除這個小標'))}
+  head.append(meta);ed.append(head);
+  ed.append(h('p',{class:'hint'},h('b',{},'寫作提示'),it?it.hint:'小標下的內文。寫完記得勾「這段完成了」。'));
+  const bodyField=(label,ph)=>{const ta=h('textarea',{class:'lined tall',placeholder:ph||'從這裡開始寫。每一行會成為 Word 裡的一個段落。',value:s.body,'aria-label':label||'內文'});
+    const c=h('span',{class:'count'},count(s.body)+' 字'),lb=lintBox(s);let lt;
+    ta.oninput=()=>{s.body=ta.value;c.textContent=count(s.body)+' 字';save();refreshSide();clearTimeout(lt);lt=setTimeout(lb.refresh,400)};
+    return h('div',{style:'display:grid;gap:8px'},h('div',{class:'sub-label'},h('span',{class:'mono muted'},label||'內文'),c),ta,lb.el)};
+  const type=it&&it.type;
+  if(!type){ed.append(bodyField());
+    if(it&&it.sum||(!it&&parentItem(s)?.sum)){const b=h('textarea',{class:'lined',style:'min-height:110px',placeholder:'一行一個重點，匯出時會自動編成（一）（二）填進摘要表',value:s.brief});
+      b.oninput=()=>{s.brief=b.value;save()};
+      ed.append(h('div',{style:'display:grid;gap:8px'},h('div',{class:'sub-label'},h('span',{class:'mono muted'},'摘要表重點（列點）'),h('span',{class:'count'},cfg.sum)),b))}}
+  if(type==='fund'){
+    ed.append(h('div',{class:'choice box'},h('p',{class:'muted',style:'margin:0;font-size:13px'},FUND_TEXT),
+      [['agree','同意上述辦理方式'],['disagree','不同意上述辦理方式']].map(([k,l])=>{const r=h('input',{type:'radio',name:'fund',checked:g.fund===k});
+        r.onchange=()=>{g.fund=k;save();refreshSide()};return h('label',{},r,l)})))}
+  if(type==='period'){
+    const f=h('input',{class:'in',type:'date',value:g.period.from}),t=h('input',{class:'in',type:'date',value:g.period.to});
+    const info=h('p',{class:'note2 muted',style:'margin:0;font-size:13px'});
+    const upd=()=>{if(g.period.from&&g.period.to){const n=diff(g.period.from,g.period.to)+1;info.textContent='共 '+n+' 日（民國 '+roc(g.period.from)+' 至 '+roc(g.period.to)+'）'}else info.textContent='依 116 年第一梯次：起始日在 116/5/1 至 12/31 之間，至少 14 日。'};
+    f.onchange=()=>{g.period.from=f.value;upd();save();refreshSide()};t.onchange=()=>{g.period.to=t.value;upd();save();refreshSide()};upd();
+    ed.append(h('div',{style:'display:grid;gap:10px'},h('p',{class:'section-label mono'},h('span',{},'（一）企劃起訖日')),
+      h('div',{class:'grid2'},h('label',{class:'field'},h('span',{},'起始日（出國起飛日）'),f),h('label',{class:'field'},h('span',{},'結束日（返國降落日）'),t)),info));
+    const tb=h('div',{class:'sched'},h('div',{class:'srow head'},h('span',{},'第幾日'),h('span',{},'日期'),h('span',{},'類型'),h('span',{},'國家/城市・主要執行內容'),h('span',{})));
+    g.schedule.forEach((r,i)=>{
+      const d=h('input',{class:'in',value:r.day,placeholder:'第 1 日'}),dt=h('input',{class:'in',value:r.date,placeholder:'9/22'});
+      const k=h('select',{'aria-label':'類型'},[['depart','出國起飛日'],['normal','執行'],['return','返國降落日']].map(([v,l])=>h('option',{value:v},l)));k.value=r.kind||'normal';
+      const p=h('input',{class:'in',value:r.place,placeholder:'臺灣/臺北－荷蘭/阿姆斯特丹'}),c=h('textarea',{placeholder:'主要執行內容',value:r.content});
+      d.oninput=()=>{r.day=d.value;save()};dt.oninput=()=>{r.date=dt.value;save()};k.onchange=()=>{r.kind=k.value;save()};p.oninput=()=>{r.place=p.value;save()};c.oninput=()=>{r.content=c.value;save()};
+      tb.append(h('div',{class:'srow'},d,dt,k,h('div',{class:'wide',style:'display:grid;gap:6px'},p,c),
+        h('button',{class:'x',type:'button','aria-label':'刪除這一列',onclick:()=>{g.schedule.splice(i,1);save();renderWrite()}},'✕')))});
+    ed.append(h('div',{style:'display:grid;gap:10px'},h('p',{class:'section-label mono'},h('span',{},'（二）海外企劃期程表'),h('span',{},g.schedule.length+' 列')),tb,
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'btn small',type:'button',onclick:()=>{
+        const n=g.schedule.length;g.schedule.push({day:'第 '+(n+1)+' 日',date:'',kind:n===0?'depart':'normal',place:'',content:''});save();renderWrite()}},'＋ 新增一列'),
+        h('span',{class:'muted',style:'font-size:13px;align-self:center'},'多天相同可合併成一列，例如「第 3–15 日」「9/24–10/6」。'))));
+  }
+  if(type==='safety'){
+    const fs=[['hospital','（一）當地醫院'],['police','（二）當地警察局'],['embassy','（三）駐外單位']];
+    ed.append(h('div',{class:'safety'},fs.map(([k,l])=>{const o=g.safety[k];
+      const inp=(f,lab,ph)=>{const x=h('input',{class:'in',value:o[f],placeholder:ph||''});x.oninput=()=>{o[f]=x.value;save();refreshSide()};return h('label',{class:'field'},h('span',{},lab),x)};
+      return h('fieldset',{},h('legend',{},l),h('div',{class:'grid2'},inp('name','名稱'),inp('phone','聯絡電話')),inp('addr','地址'))})));
+    ed.append(bodyField('投保說明與風險應變（內文）','保險內容、緊急聯絡人、遇到狀況時的處理流程'));
+    const b=h('textarea',{class:'lined',style:'min-height:90px',placeholder:'一行一個重點',value:s.brief});b.oninput=()=>{s.brief=b.value;save()};
+    ed.append(h('div',{style:'display:grid;gap:8px'},h('div',{class:'sub-label'},h('span',{class:'mono muted'},'摘要表補充重點（選填）'),h('span',{class:'count'},cfg.sum)),b));
+  }
+  if(type==='budget'){
+    const x=h('input',{class:'in',inputmode:'numeric',value:g.budget,placeholder:'例：250000'});x.oninput=()=>{g.budget=x.value.replace(/[^\d]/g,'');x.value=g.budget;save();refreshSide()};
+    ed.append(h('div',{class:'box',style:'display:grid;gap:12px'},
+      h('p',{style:'margin:0'},'（一）請依附件「築夢工場組企劃經費審查原則」規定編列，並依經費編列表格式填寫'),
+      h('label',{class:'field'},h('span',{},'（二）企劃經費總計（新臺幣，元）'),x),
+      h('p',{class:'muted',style:'margin:0;font-size:13px'},'Excel 經費編列表要另外依官方格式製作，送件時一起上傳。')));
+  }
+  if(type==='lang'){
+    const opts=S.group==='soar'?[...LANG4,'其他']:LANG4;
+    const box=h('div',{class:'choice'},opts.map((t,i)=>{const cb=h('input',{type:'checkbox',checked:g.lang.includes(i)});
+      cb.onchange=()=>{g.lang=cb.checked?[...new Set([...g.lang,i])]:g.lang.filter(x=>x!==i);save();refreshSide();renderWrite()};
+      return h('label',{},cb,h('span',{},t))}));
+    if(S.group==='soar'&&g.lang.includes(4)){const o=h('input',{class:'in',value:g.langOther,placeholder:'其他語言證明名稱'});o.oninput=()=>{g.langOther=o.value;save()};box.append(o)}
+    ed.append(h('div',{style:'display:grid;gap:10px'},h('p',{class:'section-label mono'},h('span',{},'（一）語言證明'),h('span',{},S.group==='soar'?'填入摘要表':'')),box));
+    const sk=h('textarea',{class:'lined',style:'min-height:100px',placeholder:'例：中華民國獸醫師執照、動物行為訓練課程結業證明',value:g.skills});sk.oninput=()=>{g.skills=sk.value;save();refreshSide()};
+    ed.append(h('div',{style:'display:grid;gap:8px'},h('p',{class:'section-label mono'},h('span',{},'（二）技能證明')),sk));
+    if(S.group==='soar')ed.append(bodyField(cfg.doc+'內文','條列附上的外語證明名稱與成績，例：TOEIC 850 分'));
+  }
+  // nav
+  const i=g.sections.indexOf(s);
+  ed.append(h('div',{class:'navrow'},
+    h('button',{class:'btn small',type:'button',disabled:i===0,onclick:()=>{g.cur=g.sections[i-1].id;save();renderWrite()}},'← 上一段'),
+    h('button',{class:'btn small',type:'button',disabled:i===g.sections.length-1,onclick:()=>{g.cur=g.sections[i+1].id;save();renderWrite()}},'下一段 →')));
+  w.append(ed);v.append(w);
+}
+function refreshSide(){const g=G();document.querySelectorAll('#vWrite .item').forEach((b,i)=>{const s=g.sections[i];if(!s)return;
+  b.classList.toggle('has',!s.done&&hasContent(s));b.querySelector('.t').textContent=s.title||'（未命名小標）'})}
+function parentItem(s){const secs=G().sections;let i=secs.indexOf(s);while(i>=0&&!secs[i].req)i--;return i>=0?itemOf(secs[i]):null}
+function addSub(){const g=G(),secs=g.sections,i=secs.findIndex(s=>s.id===g.cur);
+  const parent=secs[i].req?itemOf(secs[i]):parentItem(secs[i]);
+  if(!parent||!parent.subs){toast('「'+(parent?parent.t:'這一項')+'」有固定格式，不能加小標');return}
+  let j=i+1;if(secs[i].req)while(j<secs.length&&!secs[j].req)j++;
+  const s={id:uid(),level:2,title:'',body:'',brief:'',done:false};secs.splice(j,0,s);g.cur=s.id;openEditor=true;save();renderWrite()}
+function moveSub(d){const g=G(),secs=g.sections,i=secs.findIndex(s=>s.id===g.cur),j=i+d;if(j<1||j>=secs.length)return;
+  const other=secs[j];
+  if(other.req){const target=d<0?(()=>{let k=j-1;while(k>=0&&!secs[k].req)k--;return itemOf(secs[k])})():itemOf(other);
+    if(!target||!target.subs){toast('「'+(target?target.t:'')+'」不能放小標');return}
+    const me=secs.splice(i,1)[0];const k=secs.indexOf(other);secs.splice(d<0?k:k+1,0,me)}
+  else [secs[i],secs[j]]=[secs[j],secs[i]];
+  save();renderWrite()}
+function importBackup(f){const file=f.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.v!==2||!d.g)throw 0;S=d;for(const g of['soar','dream'])normalize(g);save();render();toast('已讀入備份')}catch(e){toast('這個檔案不是工作台的備份檔')}};
+  r.readAsText(file);f.value=''}
+
+/* ================= 封面與摘要表 ================= */
+function renderInfo(){
+  const v=$('vInfo');v.textContent='';const g=G(),cfg=CFG(),p=S.person;
+  const fld=(obj,k,label,ph,o={})=>{const x=o.area?h('textarea',{class:'lined',style:'min-height:90px',value:obj[k],placeholder:ph||''}):h('input',{class:'in',type:o.type||'text',value:obj[k],placeholder:ph||''});
+    x.oninput=()=>{obj[k]=x.value;save()};return h('label',{class:'field'+(o.wide?' wide':''),style:o.wide?'grid-column:1/-1':''},h('span',{},label),x)};
+  const f=h('div',{class:'form'});
+  f.append(h('header',{style:'display:grid;gap:8px;border-bottom:1px solid var(--hair);padding-bottom:16px'},h('p',{class:'mono muted',style:'margin:0'},cfg.name),h('h2',{},'封面與摘要表資料'),
+    h('p',{class:'note2'},'這頁的資料會同時填進'+cfg.doc+'封面和'+cfg.sum+'。')));
+  const sec=(t,...kids)=>h('section',{style:'display:grid;gap:16px'},h('p',{class:'section-label mono'},h('span',{},t)),...kids);
+  const gender=h('div',{class:'opts',role:'group','aria-label':'性別'},['男','女','其他'].map(x=>h('button',{class:'chip',type:'button','aria-pressed':p.gender===x?'true':'false',onclick:()=>{p.gender=p.gender===x?'':x;save();renderInfo()}},x)));
+  const special=h('div',{class:'choice'},['經濟弱勢家庭青年','原住民族青年','兼具上述身分'].map(x=>{const cb=h('input',{type:'checkbox',checked:p.special.includes(x)});
+    cb.onchange=()=>{p.special=cb.checked?[...p.special,x]:p.special.filter(y=>y!==x);save()};return h('label',{},cb,x)}));
+  f.append(sec('01 — 申請人',h('div',{class:'grid2'},fld(p,'name','姓名'),fld(p,'phone','聯絡電話','09XX-XXXXXX'),fld(p,'mail','電子信箱'),fld(p,'birth','（西元）出生年月日','',{type:'date'}),
+    fld(p,'school','就讀學校／系所／年級 或 現職單位／職稱','',{wide:1})),
+    h('div',{class:'grid2'},h('div',{class:'field'},h('span',{},'性別'),gender),h('div',{class:'field'},h('span',{},'特殊身分（沒有就不勾）'),special))));
+  if(S.group==='soar'){
+    f.append(sec('02 — 計畫資料',h('div',{class:'grid2'},fld(g.cover,'projNo','計畫編號','例：I-6-7'),fld(g.cover,'projName','計畫名稱'),fld(g.cover,'theme','主題類別'),fld(g.cover,'period','計畫期間','例：2027/10/1–10/22'),
+      fld(g.cover,'intro','計畫簡介','用兩三句話說明這個圓夢機會',{area:1,wide:1}),fld(g.cover,'date','封面日期（民國）','',{}))),
+      h('p',{class:'note2'},'摘要表上的身分證字號、聯絡地址、戶籍地址，工作台不收集，匯出後請自己在 Word 補上。'));
+  }else{
+    f.append(sec('02 — 企劃資料',h('div',{class:'grid2'},fld(g.cover,'title','企劃名稱','',{wide:1}),fld(g.cover,'catNo','築夢類別編號','請參閱附件 6-1'),fld(g.cover,'field','主題領域類別','請參閱附件 6-1'),fld(g.cover,'date','封面日期（民國）'))));
+  }
+  f.append(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'btn primary',type:'button',onclick:()=>go('check')},'檢查並匯出'),h('button',{class:'btn',type:'button',onclick:()=>go('home')},'回首頁')));
+  v.append(f)}
+
+/* ================= 匯出前檢查 ================= */
+function runChecks(){
+  const res=[],g=G(),cfg=CFG(),p=S.person,nums=numbers(),add=(ok,t,goTo,info)=>res.push({ok,t,go:goTo,info});
+  const coverNeed=S.group==='soar'?[['name','姓名',p],['phone','聯絡電話',p],['mail','電子信箱',p],['projNo','計畫編號',g.cover],['projName','計畫名稱',g.cover],['date','封面日期',g.cover]]
+    :[['name','姓名',p],['phone','聯絡電話',p],['mail','電子信箱',p],['title','企劃名稱',g.cover],['catNo','築夢類別編號',g.cover],['field','主題領域類別',g.cover],['date','封面日期',g.cover]];
+  const miss=coverNeed.filter(([k,,o])=>!String(o[k]||'').trim()).map(x=>x[1]);
+  add(!miss.length,miss.length?'封面缺少：'+miss.join('、'):'封面資料完整','info');
+  if(p.mail.trim()&&!/^\S+@\S+\.\S+$/.test(p.mail.trim()))add(false,'電子信箱格式看起來不對','info');
+  const sumMiss=['birth','school','gender'].filter(k=>!p[k]);
+  add(!sumMiss.length,sumMiss.length?'摘要表個人資料還沒填完（性別、生日、學校）':'摘要表個人資料完整','info');
+  add(true,'內文依規定順序排列（共 '+cfg.items.length+' 項）');
+  for(const it of cfg.items){const s=g.sections.find(x=>x.id===it.id),optional=(S.group==='soar'&&(it.id==='r6'||it.id==='r7'))||(S.group==='dream'&&it.id==='r10');
+    if(optional)continue;
+    if(!hasContent(s))add(false,nums[s.id]+it.t.slice(0,16)+(it.t.length>16?'…':'')+'：'+(it.type==='fund'?'還沒勾選':'還沒填'),s.id)}
+  for(const s of g.sections){const it=itemOf(s);if(it&&it.sum&&!groupBody(s.id).some(x=>x.brief.trim()))add(false,nums[s.id]+'摘要表重點還沒寫',s.id)}
+  const blank=g.sections.filter(s=>!s.req&&!s.title.trim());if(blank.length)add(false,'有 '+blank.length+' 個小標沒有標題',blank[0].id);
+  const emptySub=g.sections.filter(s=>!s.req&&s.title.trim()&&!s.body.trim());if(emptySub.length)add(false,'小標「'+emptySub[0].title+'」'+(emptySub.length>1?'等 '+emptySub.length+' 個':'')+'沒有內文',emptySub[0].id);
+  if(S.group==='dream'){
+    const {from,to}=g.period;
+    if(from&&to){const n=diff(from,to)+1;
+      add(n>=14&&from<=to,'企劃期程共 '+n+' 日'+(n>=14?'，符合至少 14 日':'，未達至少 14 日'),'r3');
+      const [a,b]=OFFICIAL.dreamWindow;add(from>=a&&from<=b,'起始日 '+roc(from)+(from>=a&&from<=b?' 在規定區間內':' 不在 116/5/1–12/31 區間內（'+OFFICIAL.version+'）'),'r3')}
+    if(g.schedule.length){const k0=g.schedule[0].kind,k1=g.schedule[g.schedule.length-1].kind;
+      add(k0==='depart'&&k1==='return',k0==='depart'&&k1==='return'?'期程表第一列是出國起飛日、最後一列是返國降落日':'期程表第一列要是「出國起飛日」、最後一列要是「返國降落日」','r3');
+      if(g.schedule.some(r=>!r.place.trim()||!r.content.trim()))add(false,'期程表有列缺少國家/城市或執行內容','r3')}
+    const sm=Object.entries(g.safety).filter(([,o])=>!o.name||!o.phone||!o.addr).length;
+    if(sm)add(false,'安全管控：醫院、警察局、駐外單位還有 '+sm+' 處資料沒填齊','r8');
+    add(false,'經費要另附 Excel 經費編列表（依附件 6-2 審查原則），網站不會產生','r9',true);
+  }
+  const lints=g.sections.map(s=>[s,lint(s)]).filter(([,l])=>l.length);
+  if(lints.length){const n=lints.reduce((a,[,l])=>a+l.length,0);add(false,'評審視角：'+lints.length+' 段共有 '+n+' 處建議修改（不影響匯出）',lints[0][0].id,true)}
+  else add(true,'評審視角：沒有發現常見地雷');
+  const pg=estimatePages();
+  add(pg>=15&&pg<=30,'預估內文 '+pg+' 頁'+(pg>=15&&pg<=30?'，在 15–30 頁內':pg<15?'，規定 15–30 頁，還需要再充實':'，超過 30 頁，需要精簡'));
+  const nd=g.sections.filter(s=>s.req&&!s.done).length;if(nd)add(false,'還有 '+nd+' 項沒勾「這段完成了」');
+  add(false,'摘要表的「請參看第＿頁」會留白：打開 Word 確認頁碼後補上',null,true);
+  add(true,'格式自動套用：A4 直式、固定行高 24 點、標楷體＋Times New Roman、'+(S.group==='soar'?'大標 18／小標 16':'標題 16')+'／內文 14、頁碼');
+  return res}
+function renderCheck(){
+  const v=$('vCheck');v.textContent='';const cfg=CFG(),res=runChecks(),bad=res.filter(r=>!r.ok&&!r.info).length;
+  const f=h('div',{class:'form'});
+  f.append(h('header',{style:'display:grid;gap:8px;border-bottom:1px solid var(--hair);padding-bottom:16px'},h('p',{class:'mono muted',style:'margin:0'},cfg.name),
+    h('h2',{},bad?'還有 '+bad+' 項要確認':'可以匯出了'),h('p',{class:'note2'},'每次按匯出前，網站都會重新檢查一次。頁數依 14 號字、24 點行高估算，請以 Word 實際頁數為準。')));
+  f.append(h('ul',{class:'checks'},res.map(r=>h('li',{class:r.ok?'ok':r.info?'info':'bad'},h('span',{class:'m'},r.ok?'✓':r.info?'i':'!'),h('span',{},r.t),
+    r.go&&!r.ok?h('button',{class:'link',type:'button',onclick:()=>{if(r.go==='info')go('info');else{G().cur=r.go;openEditor=true;save();go('write')}}},'去修改'):h('span',{})))));
+  const name=(S.person.name.trim()||'未命名').replace(/[\\/:*?"<>|]/g,'');
+  f.append(h('p',{class:'disclaimer'},h('b',{},'注意'),'非官方工具，所以不保證所有格式都符合規定，記得報名前自己檢查！'));
+  f.append(h('div',{class:'exports'},
+    h('div',{class:'box'},h('h3',{},cfg.doc),h('p',{},'含封面，'+cfg.doc+'內文依規定格式排版。送件前在 Word 確認頁數，另存成 PDF（10MB 以內）。'),
+      h('button',{class:'btn primary',type:'button',onclick:()=>{runChecks();offer(name+'_'+cfg.doc+'.docx',zip(pkg(buildMain(),true)))}},bad?'仍要匯出（'+bad+' 項待確認）':'匯出 Word')),
+    h('div',{class:'box'},h('h3',{},cfg.sum),h('p',{},'依官方表格版面，自動帶入封面資料與各項重點。「請參看第＿頁」留白。'+(S.group==='soar'?'身分證字號與地址請自行補上。':'')),
+      h('button',{class:'btn',type:'button',onclick:()=>{runChecks();offer(name+'_'+cfg.sum+'.docx',zip(pkg(buildSummary(),true,1134)))}},'匯出 Word'))));
+  v.append(f)}
+
+/* ================= Word 產生器（不用外部套件） ================= */
+const X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function run(t,sz,o={}){return `<w:r><w:rPr>${o.bold?'<w:b/><w:bCs/>':''}${o.box?'<w:bdr w:val="single" w:sz="4" w:space="0" w:color="000000"/>':''}<w:sz w:val="${sz*2}"/><w:szCs w:val="${sz*2}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`}
+const EXACT='<w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="exact"/>';
+const AUTO=(b=0,a=0)=>`<w:spacing w:before="${b}" w:after="${a}" w:line="240" w:lineRule="auto"/>`;
+function para(t,sz,o={}){return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.pbb?'<w:pageBreakBefore/>':''}${o.sp||EXACT}${o.ind||''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}${o.lvl!=null?`<w:outlineLvl w:val="${o.lvl}"/>`:''}</w:pPr>${run(t,sz,o)}</w:p>`}
+const IND_BODY='<w:ind w:firstLineChars="200"/>';
+const hang=w=>`<w:ind w:left="${w}" w:hanging="${w}"/>`;
+const box=b=>b?'■':'□';
+function cell(lines,w,o={}){const ps=(lines.length?lines:['']).map(l=>{const L=typeof l==='string'?{t:l}:l;
+    return para(L.t,o.sz||12,{sp:o.sp||AUTO(20,20),jc:L.jc||o.jc,bold:L.bold||o.bold,ind:L.ind})}).join('');
+  return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span>1?`<w:gridSpan w:val="${o.span}"/>`:''}${o.vm?(o.vm==='restart'?'<w:vMerge w:val="restart"/>':'<w:vMerge/>'):''}<w:vAlign w:val="${o.va||'center'}"/></w:tcPr>${ps}</w:tc>`}
+function table(grid,rows){const tw=grid.reduce((a,b)=>a+b,0),B='<w:{s} w:val="single" w:sz="6" w:space="0" w:color="000000"/>';
+  const borders=['top','left','bottom','right','insideH','insideV'].map(s=>B.replace('{s}',s)).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="${tw}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map(r=>`<w:tr>${r}</w:tr>`).join('')}</w:tbl>`}
+function schedRows(grid,sz,sp){const g=G(),label={depart:'出國起飛日及國家/城市：',return:'返國降落日及國家/城市：',normal:'執行國家/城市：'};
+  const rest=grid.slice(1).reduce((a,b)=>a+b,0),rows=[];
+  for(const r of g.schedule){const left=[r.day||'',r.date||''].filter(Boolean).map(t=>({t,jc:'center'}));
+    rows.push(cell(left,grid[0],{vm:'restart',sz,sp})+cell([(label[r.kind]||label.normal)+(r.place||'')],rest,{span:grid.length-1,sz,sp,jc:'left'}));
+    rows.push(cell([],grid[0],{vm:'cont',sz,sp})+cell(['主要執行內容：',...(r.content||'').split('\n').filter(x=>x.trim())],rest,{span:grid.length-1,sz,sp,jc:'left'}))}
+  return rows}
+function rocRange(){const {from,to}=G().period,f=s=>{const d=parse(s);return d?[d.getFullYear()-1911,d.getMonth()+1,d.getDate()]:['＿＿','＿＿','＿＿']};
+  const a=f(from),b=f(to);return `自 ${a[0]} 年 ${a[1]} 月 ${a[2]} 日至 ${b[0]} 年 ${b[1]} 月 ${b[2]} 日`}
+function coverXml(){const g=G(),p=S.person,cs=AUTO;let x='';
+  if(S.group==='soar'){
+    x+=para('附件1-2',12,{bold:true,box:true,sp:cs()});
+    x+=para('教育部青年發展署',22,{jc:'center',sp:cs(1400,1400)});
+    x+=para('青年百億海外圓夢基金計畫',22,{jc:'center',sp:cs(0,240)});
+    x+=para('海外翱翔組',20,{jc:'center',sp:cs(0,1000)});
+    x+=para('計畫申請書',32,{jc:'center',bold:true,sp:cs(0,1800)});
+    [['申請人姓名：',p.name],['計畫編號與名稱：',[g.cover.projNo,g.cover.projName].filter(Boolean).join(' ')],['聯絡電話：',p.phone],['電子信箱：',p.mail]]
+      .forEach(([l,v])=>x+=para(l+(v||''),14,{bold:true,sp:cs(0,280)}));
+  }else{
+    x+=para('附件1-2、2-2、3-5、5-1',12,{box:true,sp:cs()});
+    x+=para('教育部青年發展署',22,{jc:'center',sp:cs(600,1400)});
+    x+=para('青年百億海外圓夢基金計畫',22,{jc:'center',sp:cs(0,240)});
+    x+=para('築夢工場組',20,{jc:'center',sp:cs(0,1000)});
+    x+=para('企劃書',32,{jc:'center',bold:true,sp:cs(0,1600)});
+    [['姓　　名：',p.name],['企劃名稱：',g.cover.title],['築夢類別編號：',g.cover.catNo||'（請參閱附件 6-1）'],['主題領域類別：',g.cover.field||'（請參閱附件 6-1）'],['聯絡電話：',p.phone],['電子信箱：',p.mail]]
+      .forEach(([l,v])=>x+=para(l+(v||''),14,{bold:true,sp:cs(0,240)}));
+  }
+  x+=para('中華民國　'+(g.cover.date.trim()||'　　年　　月　　日'),14,{bold:S.group==='soar',jc:'center',sp:cs(1400,0)});
+  return x}
+function buildMain(){
+  const g=G(),cfg=CFG(),nums=numbers();let x=coverXml(),first=true;
+  const body=t=>para(t,14,{ind:IND_BODY,jc:'both'}),sub=t=>para(t,14,{ind:hang(560),jc:'both'});
+  for(const s of g.sections){
+    const it=itemOf(s),head=nums[s.id]+(s.title.trim()||'（未命名小標）');
+    x+=s.level===1?para(head,cfg.h1,{bold:true,keep:true,lvl:0,ind:hang(cfg.h1*40),jc:'both',pbb:first}):para(head,cfg.h2,{bold:true,keep:true,lvl:1,ind:hang(cfg.h2*60),jc:'both',pbb:first});
+    first=false;
+    const lines=s.body.split('\n').map(l=>l.trim()).filter(Boolean);
+    const type=it&&it.type;
+    if(type==='fund'){x+=body(FUND_TEXT);x+=para(box(g.fund==='agree')+'同意上述辦理方式',14,{ind:'<w:ind w:left="560"/>'});x+=para(box(g.fund==='disagree')+'不同意上述辦理方式',14,{ind:'<w:ind w:left="560"/>'});continue}
+    if(type==='period'){x+=sub('（一）'+rocRange());x+=para('（二）海外企劃期程表',14,{ind:hang(560),keep:true});
+      if(g.schedule.length)x+=table([1700,7326],schedRows([1700,7326],12,AUTO(40,40)))+para('',14,{});
+      lines.forEach(l=>x+=body(l));continue}
+    if(type==='safety'){[['hospital','（一）當地醫院名稱：'],['police','（二）當地警察局名稱：'],['embassy','（三）駐外單位名稱：']].forEach(([k,l])=>{const o=g.safety[k];
+        x+=sub(l+o.name+'　聯絡電話：'+o.phone);x+=para('地址：'+o.addr,14,{ind:'<w:ind w:left="560"/>'})});
+      lines.forEach(l=>x+=body(l));continue}
+    if(type==='budget'){x+=sub('（一）請依附件「築夢工場組企劃經費審查原則」規定編列，並依經費編列表格式填寫');
+      x+=sub('（二）企劃經費總計：新臺幣 '+(g.budget?Number(g.budget).toLocaleString('en-US'):'＿＿＿＿')+' 元');continue}
+    if(type==='lang'&&S.group==='dream'){x+=sub('（一）語言證明');LANG4.forEach((t,i)=>x+=para(box(g.lang.includes(i))+t,14,{ind:'<w:ind w:left="560" w:hanging="280"/>',jc:'both'}));
+      x+=sub('（二）技能證明');const sk=g.skills.split('\n').map(l=>l.trim()).filter(Boolean);(sk.length?sk:['無']).forEach(l=>x+=body(l));lines.forEach(l=>x+=body(l));continue}
+    if(!lines.length&&s.level===1){const i=g.sections.indexOf(s),hasSub=g.sections[i+1]&&!g.sections[i+1].req;
+      if(!hasSub&&((S.group==='soar'&&(s.id==='r6'||s.id==='r7'))))x+=body('無')}
+    lines.forEach(l=>x+=body(l));
+  }
+  return x}
+function briefLines(rid){const out=[];let n=0;for(const s of groupBody(rid))for(const l of (s.brief||'').split('\n').map(x=>x.trim()).filter(Boolean))out.push('（'+cn(++n)+'）'+l.replace(/^[(（][一二三四五六七八九十]+[)）]\s*/,''));return out.length?out:['（一）']}
+function buildSummary(){
+  const g=G(),p=S.person,GR=[2200,3260,1300,2878],ALL=9638,sp=AUTO(30,30);let x='';
+  const c=(l,w,o={})=>cell(Array.isArray(l)?l:[l],w,o),full=(lines,o={})=>c(lines,ALL,{span:4,jc:'left',va:'top',...o});
+  const lab=t=>c({t,jc:'distribute'},GR[0],{});
+  const gender=['男','女','其他'].map(x=>box(p.gender===x)+x).join('　');
+  const sp3=GR[1]+GR[2]+GR[3];
+  const special=['經濟弱勢家庭青年','原住民族青年','兼具上述身分'].map(x=>box(p.special.includes(x))+x);
+  const personRows=[
+    c({t:'姓　　名',jc:'center'},GR[0])+c(p.name,GR[1])+c({t:'性別',jc:'center'},GR[2])+c(gender,GR[3]),
+  ];
+  const bottomRows=[
+    c({t:'（西元）出生年月日',jc:'center'},GR[0])+c(p.birth||'YYYY-MM-DD',GR[1])+c({t:'聯絡電話',jc:'center'},GR[2])+c(p.phone,GR[3]),
+    c([{t:'就讀學校/系所/年級',jc:'center'},{t:'或',jc:'center'},{t:'現職單位/職稱',jc:'center'}],GR[0],{vm:'restart'})+c(p.school,GR[1],{vm:'restart'})+c({t:'電子信箱',jc:'center'},GR[2])+c(p.mail,GR[3]),
+    c([],GR[0],{vm:'cont'})+c([],GR[1],{vm:'cont'})+c({t:'特殊身分',jc:'center'},GR[2])+c(special,GR[3],{jc:'left'}),
+  ];
+  const head=(t,a)=>para(a,12,{box:true,bold:S.group==='soar',sp:AUTO(0,120)})+para('教育部青年發展署',14,{bold:true,jc:'center',sp:AUTO()})+para('青年百億海外圓夢基金計畫'+CFG().name,14,{bold:true,jc:'center',sp:AUTO()})+para(t,14,{bold:true,jc:'center',sp:AUTO(0,80)});
+  let rows=[];
+  if(S.group==='soar'){
+    x+=head('計畫摘要表','附件1-1');
+    const one=(l,v)=>lab0(l)+c(v,sp3,{span:3,jc:'left'});
+    function lab0(t){return c({t,jc:'center'},GR[0])}
+    rows=[one('計畫編號',g.cover.projNo),one('計畫名稱',g.cover.projName),one('主題類別',g.cover.theme),one('計畫簡介',(g.cover.intro||'').split('\n')),one('計畫期間',g.cover.period),
+      ...personRows,one('身分證字號',''),one('聯絡地址',''),one('戶籍地址',''),...bottomRows,
+      full({t:'計畫書內容',jc:'center',bold:true}),
+      full(['一、個人學經歷（請參看第＿＿頁，列點敘述重點）',...briefLines('r1')]),
+      full(['二、外語能力及其他相關技能證明文件（非必要，語言及其他相關技能證明文件，如有請檢附）','（一）語言證明',...LANG4.map((t,i)=>box(g.lang.includes(i))+t),
+        box(g.lang.includes(4))+'其他：'+(g.langOther||'＿＿＿＿')+'（請參看第　　頁）','（二）技能證明',...g.skills.split('\n').map(x=>x.trim()).filter(Boolean)]),
+      full(['三、申請項目之動機及期待達成情形',...briefLines('r3')]),
+      full(['四、預期效益、未來發展與期待','（請參看第　　頁，並以下簡要列點敘述。）','針對圓夢內容進行說明',...briefLines('r4')]),
+    ];
+  }else{
+    x+=head('企劃摘要表','附件1-1、2-1、3-4');
+    const ref='（請參看第＿＿頁，列點敘述重點）';
+    const sf=g.safety;
+    rows=[c({t:'企劃名稱',jc:'center'},GR[0])+c(g.cover.title,sp3,{span:3,jc:'left'}),...personRows,...bottomRows,
+      full({t:'企劃撰寫項目',jc:'center',bold:true}),
+      full(['一、個人學經歷'+ref,...briefLines('r1')]),
+      full(['二、企劃發想（動機與目的）及主題說明'+ref,...briefLines('r2')]),
+      full(['三、企劃期程（指海外企劃起始日至海外企劃結束日，含出國起飛日、執行期間及返國降落日）','（一）'+rocRange(),'（二）海外企劃期程表（請依下列範例格式填列並往下擴充本表格）']),
+      ...schedRows(GR,12,sp),
+      full(['四、企劃內容（含事前規劃、執行內容及各階段工作進度等）'+ref,...briefLines('r4')]),
+      full(['五、企劃成果（含預期效益及可持續性，並應設定績效目標值）'+ref,...briefLines('r5')]),
+      full(['六、企劃連結海外組織或資源（含檢附海外組織同意合作證明文件等）'+ref,...briefLines('r6')]),
+      full(['七、分享及推播本計畫之方式'+ref,...briefLines('r7')]),
+      full(['八、安全管控機制及投保說明'+ref,
+        '（一）當地醫院名稱：'+sf.hospital.name+'　　聯絡電話：'+sf.hospital.phone,'地址：'+sf.hospital.addr,
+        '（二）當地警察局名稱：'+sf.police.name+'　　聯絡電話：'+sf.police.phone,'地址：'+sf.police.addr,
+        '（三）駐外單位名稱：'+sf.embassy.name+'　　聯絡電話：'+sf.embassy.phone,'地址：'+sf.embassy.addr,
+        ...g.sections.find(s=>s.id==='r8').brief.split('\n').map(x=>x.trim()).filter(Boolean)]),
+      full(['九、企劃經費需求（詳 Excel 檔之經費編列表）','（一）請依附件「築夢工場組企劃經費審查原則」規定編列，並依經費編列表格式填寫','（二）企劃經費總計：新臺幣 '+(g.budget?Number(g.budget).toLocaleString('en-US'):'　　　　')+' 元']),
+      full(['十、外語能力及其他相關技能證明文件（非必要）','（語言及其他相關技能證明文件，如有請檢附）','（一）語言證明',...LANG4.map((t,i)=>box(g.lang.includes(i))+t),'（二）技能證明',...g.skills.split('\n').map(x=>x.trim()).filter(Boolean)]),
+    ];
+  }
+  x+=table(GR,rows);
+  return x}
+function pkg(bodyXml,footer,margin){const m=margin||1440;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${bodyXml}<w:sectPr>${footer?'<w:footerReference w:type="default" r:id="rIdF"/>':''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${m}" w:right="${m}" w:bottom="${m}" w:left="${m}" w:header="851" w:footer="567" w:gutter="0"/>${margin?'':'<w:pgNumType w:start="0"/><w:titlePg/>'}</w:sectPr></w:body></w:document>`;
+  return{'[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`,
+'_rels/.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+'word/_rels/document.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`,
+'word/styles.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:snapToGrid w:val="0"/><w:spacing w:line="480" w:lineRule="exact"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`,
+'word/footer1.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:sz w:val="24"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`,
+'word/document.xml':doc}}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+  for(const[name,content]of Object.entries(files)){const nb=enc.encode(name),db=enc.encode(content),crc=crc32(db);
+    const hd=new DataView(new ArrayBuffer(30));hd.setUint32(0,0x04034b50,true);hd.setUint16(4,20,true);hd.setUint16(6,0x0800,true);
+    hd.setUint32(14,crc,true);hd.setUint32(18,db.length,true);hd.setUint32(22,db.length,true);hd.setUint16(26,nb.length,true);parts.push(new Uint8Array(hd.buffer),nb,db);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+    c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);cent.push(new Uint8Array(c.buffer),nb);
+    off+=30+nb.length+db.length}
+  const cs=cent.reduce((a,b)=>a+b.length,0),n=Object.keys(files).length,e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cent,new Uint8Array(e.buffer)])}
+
+/* ================= 下載 ================= */
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+async function offer(filename,blob,isIcs){
+  if(dl){try{await dl.save({filename,data:blob});toast('已下載 '+filename)}
+    catch(e){const c=e&&e.code;if(c==='declined')return;
+      toast(c==='rejected_extension'&&isIcs?'這裡不能下載行事曆檔，請用每個事件的「加到 Google 日曆」，或到 GitHub Pages 版下載':c==='host_unavailable'?'這個 App 不能存檔，請改用瀏覽器開啟':'下載沒有成功，請再試一次')}
+    return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('已下載 '+filename)}
+
+$('copyEmail').onclick=function(){const b=this,addr=$('emailAddr').textContent;const ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製',1800)};
+  const fb=()=>{const r=document.createRange();r.selectNodeContents($('emailAddr'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，請按複製'};
+  try{navigator.clipboard.writeText(addr).then(ok,fb)}catch(e){fb()}};
+
+
+/* ================= 防呆：內建瀏覽器、備份提醒、多分頁 ================= */
+const UA=navigator.userAgent||'';
+const IN_APP=/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|KAKAOTALK|Threads/i.test(UA);
+if(/\bLine\//i.test(UA)&&!/[?&]openExternalBrowser=1/.test(location.search)){
+  try{const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.toString())}catch(e){}}
+function downloadBackup(){S.lastBackup=Date.now();save();offer('計畫書工作台備份.json',new Blob([JSON.stringify(S,null,1)]));renderAlerts()}
+function hasWriting(){return ['soar','dream'].some(g=>S.g[g].sections.some(x=>(x.body||'').trim()))}
+function renderAlerts(){const a=$('alerts');a.textContent='';
+  if(staleTab)a.append(h('div',{class:'alert stop'},h('b',{},'這個網站在另一個分頁也開著'),
+    h('span',{},'另一個分頁剛剛改了內容。為了不互相覆蓋，這個分頁已暫停儲存，請重新整理後再繼續寫。'),
+    h('button',{class:'btn small primary',type:'button',onclick:()=>location.reload()},'重新整理')));
+  if(IN_APP)a.append(h('div',{class:'alert'},h('b',{},'請改用 Safari 或 Chrome 開啟'),
+    h('span',{},'LINE、Instagram、Facebook 的內建瀏覽器常常無法下載 Word 檔，資料也可能不見。請點右上角「⋯」，選「用瀏覽器開啟」。'),
+    h('button',{class:'btn small',type:'button',onclick:function(){const b=this;try{navigator.clipboard.writeText(location.href.replace(/[?&]openExternalBrowser=1/,'')).then(()=>b.textContent='已複製網址',()=>b.textContent='請長按網址列複製')}catch(e){b.textContent='請長按網址列複製'}}},'複製網址')));
+  if(S.group&&hasWriting()){const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+    if(days==null||days>=3)a.append(h('div',{class:'alert soft'},h('b',{},days==null?'還沒下載過備份檔':'上次備份是 '+days+' 天前'),
+      h('span',{},'資料只存在這個瀏覽器裡。Safari 若 7 天沒開這個網站可能會自動清掉，無痕視窗關掉也會消失。'),
+      h('button',{class:'btn small',type:'button',onclick:downloadBackup},'下載備份檔')))}
+  a.hidden=!a.children.length}
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==JSON.stringify(S)){staleTab=true;clearTimeout(saveT);renderAlerts()}});
+render();renderAlerts();
+</script>
+
+</body>
+</html>
