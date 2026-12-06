@@ -449,9 +449,32 @@ footer b{color:var(--fg);font-weight:600}
 .alert span{flex:1 1 320px;color:var(--muted)}
 .alert.stop{border-left-color:#d44c47;background:rgba(212,76,71,.06)}
 .alert.soft{border-left-color:var(--muted)}
+#topbar[hidden]~.wrap{padding-top:clamp(40px,7vw,88px)}
+#vStart header.mast{align-items:start}
+@media (min-width:861px){#vStart header.mast .intro{padding-top:74px}}
 [data-view]{display:grid;gap:48px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- 贊助彈窗與聯絡區按鈕 ---- */
+.support-dlg{border:0;padding:0;max-width:min(440px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--fg);border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.support-dlg::backdrop{background:rgba(10,10,10,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.support-dlg[open]{animation:supIn .22s ease-out}
+@keyframes supIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sup-in{display:grid;gap:14px;padding:28px 26px 22px}
+.sup-in .sup-ey{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.sup-in h2{font-family:var(--f-display);font-weight:900;font-size:24px;line-height:1.35;margin:0}
+.sup-in p{margin:0;font-size:14.5px;line-height:1.75;color:var(--muted)}
+.sup-in p b{color:var(--fg);font-weight:600}
+.sup-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sup-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border-radius:6px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);text-decoration:none;cursor:pointer}
+.sup-btn:hover{opacity:.86}
+.sup-btn.ghost{background:transparent;color:var(--fg);border-color:var(--hair)}
+.sup-btn.ghost:hover{background:var(--soft);opacity:1}
+.sup-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;border-radius:6px}
+.sup-x:hover{background:var(--soft);color:var(--fg)}
+.sup-note{font-size:12px!important}
+@media (prefers-reduced-motion:reduce){.support-dlg[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -485,6 +508,10 @@ footer b{color:var(--fg);font-weight:600}
     <dl class="contact-list">
       <div><dt class="mono">Email</dt><dd><span class="addr" id="emailAddr">shinai.kuo@gmail.com</span><button class="btn small" id="copyEmail" type="button">複製</button></dd></div>
       <div><dt class="mono">Threads</dt><dd><a class="addr" href="https://www.threads.com/@shinai.kuo" target="_blank" rel="noopener">@shinai.kuo<span aria-hidden="true"> ↗</span></a></dd></div>
+      <div>
+        <dt class="mono">Support</dt>
+        <dd><a class="btn small" href="https://portaly.cc/gtealatte/support" target="_blank" rel="noopener" data-sup-link style="text-decoration:none">請我喝杯奶茶<span aria-hidden="true"> ↗</span></a><span class="sup-hint" style="font-size:13px;color:var(--muted)">網站免費使用，贊助隨意</span></dd>
+      </div>
     </dl>
   </section>
   <footer>
@@ -1356,5 +1383,39 @@ addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==JSON.stringify(S)){s
 render();renderAlerts();
 </script>
 
+
+<dialog class="support-dlg" id="supportDlg" aria-labelledby="supTitle">
+  <button class="sup-x" type="button" data-sup-close aria-label="關閉">×</button>
+  <div class="sup-in" tabindex="-1" autofocus style="outline:none">
+    <p class="sup-ey">Free &amp; open</p>
+    <h2 id="supTitle">歡迎使用計畫書工作台！</h2>
+    <p>這是我申請青年百億之後，整理經驗做成的<b>免費工具</b>，不是官方網站。</p>
+    <p>如果它有幫上你的忙，歡迎請我喝杯奶茶，支持我繼續更新，讓下一屆的申請者也用得到。</p>
+    <div class="sup-acts">
+      <a class="sup-btn" href="https://portaly.cc/gtealatte/support" target="_blank" rel="noopener" data-sup-link>請我喝杯奶茶 ↗</a>
+      <button class="sup-btn ghost" type="button" data-sup-close>先用用看</button>
+    </div>
+    <p class="sup-note">這個視窗只會出現一次。之後想支持，頁面最下方也有連結。</p>
+  </div>
+</dialog>
+
+<script>
+/* 贊助彈窗：每個瀏覽器只主動出現一次 */
+(function(){
+  var SUPPORT_URL='https://portaly.cc/gtealatte/support', KEY='support-modal-v1', dlg=document.getElementById('supportDlg');
+  document.querySelectorAll('[data-sup-link]').forEach(function(a){a.href=SUPPORT_URL});
+  if(!dlg||typeof dlg.showModal!=='function')return;
+  function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return true}}
+  function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
+  function close(){if(dlg.open)dlg.close()}
+  dlg.addEventListener('close',mark);
+  dlg.querySelectorAll('[data-sup-close]').forEach(function(b){b.addEventListener('click',close)});
+  dlg.querySelector('[data-sup-link]').addEventListener('click',function(){mark();setTimeout(close,50)});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)close()});
+  /* 彈窗開著時，不讓網站自己的快捷鍵（如空白鍵抽題）被觸發 */
+  document.addEventListener('keydown',function(e){if(dlg.open&&e.key!=='Escape'&&e.key!=='Tab'&&e.key!=='Enter'){e.stopImmediatePropagation()}},true);
+  if(!seen())setTimeout(function(){if(!dlg.open&&!document.querySelector('.alert.stop'))try{dlg.showModal()}catch(e){}},700);
+})();
+</script>
 </body>
 </html>
